@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Cotizador Cristian iBamen · Sistema Integral</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
@@ -22,80 +22,153 @@
       --warn: #d4943a;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; line-height: 1.5; padding: 20px; }
-    .container { max-width: 1180px; margin: 0 auto; }
+    html, body { width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; line-height: 1.5; }
+    body { padding: 20px; }
+    .container { max-width: 1180px; width: 100%; margin: 0 auto; }
+
     header { border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .header-info { flex: 1 1 280px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     h1 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--accent); letter-spacing: -0.02em; }
     h1 em { color: var(--accent2); }
+
     .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
-    .tab-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 16px; border-radius: 6px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.8rem; transition: 0.2s; }
+    .tab-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 16px; border-radius: 6px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.8rem; transition: 0.2s; white-space: nowrap; }
     .tab-btn.active, .tab-btn:hover { border-color: var(--accent); color: var(--accent2); background: rgba(201, 168, 76, 0.08); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 22px; margin-bottom: 20px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 22px; margin-bottom: 20px; width: 100%; }
     h2 { font-size: 1.15rem; font-weight: 500; color: var(--accent2); margin-bottom: 6px; }
     .desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; }
+
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
+    .form-grid-modulos { display: grid; grid-template-columns: 1.1fr 1.3fr 1.2fr 0.9fr 0.6fr 0.6fr auto; gap: 14px; align-items: end; }
+    .form-grid-externos { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 14px; align-items: end; }
+    .form-grid-aprendizaje { display: grid; grid-template-columns: 1fr 1.2fr 0.8fr 0.8fr 0.8fr auto; gap: 14px; align-items: end; }
+    .form-grid-sheets { display: grid; grid-template-columns: 3fr auto auto; gap: 14px; align-items: end; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .field label { font-size: 0.78rem; color: var(--text-muted); font-family: 'DM Mono', monospace; }
-    input, select { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 10px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.92rem; width: 100%; outline: none; }
+    input, select { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 10px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.92rem; width: 100%; min-width: 0; outline: none; }
     input:focus, select:focus { border-color: var(--accent); }
     input[type="file"] { padding: 7px; font-size: 0.82rem; cursor: pointer; }
-    .btn { background: var(--accent); color: #0a0a08; border: none; padding: 10px 18px; border-radius: 5px; font-family: 'DM Mono', monospace; font-weight: 500; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
+
+    .btn { background: var(--accent); color: #0a0a08; border: none; padding: 10px 18px; border-radius: 5px; font-family: 'DM Mono', monospace; font-weight: 500; font-size: 0.85rem; cursor: pointer; transition: 0.2s; white-space: nowrap; }
     .btn:hover { background: var(--accent2); }
     .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-ghost:hover { border-color: var(--accent); color: var(--accent2); }
     .btn-danger { background: rgba(192, 80, 80, 0.15); border: 1px solid var(--red); color: #e88a8a; padding: 6px 10px; font-size: 0.78rem; }
+
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 16px; }
-    .kpi { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
+    .kpi { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 14px; min-width: 0; }
     .kpi.gold { border-color: var(--accent); background: rgba(201, 168, 76, 0.06); }
     .kpi span { display: block; font-family: 'DM Mono', monospace; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); }
-    .kpi strong { font-family: 'DM Mono', monospace; font-size: 1.35rem; color: var(--text); margin-top: 4px; display: block; }
+    .kpi strong { font-family: 'DM Mono', monospace; font-size: 1.35rem; color: var(--text); margin-top: 4px; display: block; word-break: break-word; }
     .kpi.gold strong { color: var(--accent2); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 640px; }
     th { text-align: left; font-family: 'DM Mono', monospace; font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; padding: 10px; border-bottom: 1px solid var(--border); }
     td { padding: 10px; border-bottom: 1px solid var(--surface3); }
     tr.project-group-row td { background: rgba(201, 168, 76, 0.07); border-top: 1px solid rgba(201, 168, 76, 0.35); border-bottom: 1px solid rgba(201, 168, 76, 0.35); font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent2); }
-    .badge { font-family: 'DM Mono', monospace; font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; }
+
+    .badge { font-family: 'DM Mono', monospace; font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; display: inline-block; }
     .badge-ok { background: rgba(90, 158, 122, 0.15); color: var(--green); border: 1px solid rgba(90, 158, 122, 0.4); }
     .badge-warn { background: rgba(212, 148, 58, 0.15); color: var(--warn); border: 1px solid rgba(212, 148, 58, 0.4); }
     .sync-status { font-family: 'DM Mono', monospace; font-size: 0.78rem; padding: 6px 10px; border-radius: 5px; background: var(--surface2); border: 1px solid var(--border); }
 
     .mode-bar { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+    .card-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+    .card-actions-flex { display: flex; gap: 10px; flex-wrap: wrap; }
 
     /* ESTILOS PROFORMA IMPRIMIBLE / PDF */
-    .proforma-box { background: #ffffff; color: #141412; padding: 40px; border-radius: 6px; font-family: 'DM Sans', sans-serif; }
-    .proforma-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #141412; padding-bottom: 20px; margin-bottom: 24px; gap: 20px; }
-    .proforma-brand { display: flex; align-items: center; gap: 16px; }
+    .proforma-box { background: #ffffff; color: #141412; padding: 40px; border-radius: 6px; font-family: 'DM Sans', sans-serif; width: 100%; overflow-x: auto; }
+    .proforma-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #141412; padding-bottom: 20px; margin-bottom: 24px; gap: 20px; flex-wrap: wrap; }
+    .proforma-brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .proforma-logo { max-height: 64px; max-width: 180px; object-fit: contain; }
     .proforma-brand h3 { font-family: 'Playfair Display', serif; font-size: 1.8rem; letter-spacing: 0.03em; color: #141412; }
+    .proforma-table { min-width: 100%; }
     .proforma-table th { color: #555; border-bottom: 1px solid #ccc; }
     .proforma-table td { border-bottom: 1px solid #eee; color: #141412; }
     .proforma-group-header td { background: #f6f4ee; font-weight: 700; color: #141412; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; padding: 8px 10px; }
     .proforma-variant-box { border: 1px solid #ddd; border-radius: 6px; padding: 18px; margin-bottom: 20px; }
-    .proforma-variant-title { font-weight: 700; font-size: 1.05rem; color: #141412; border-bottom: 1px solid #141412; padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; }
-    .proforma-totals { margin-top: 24px; margin-left: auto; max-width: 400px; }
-    .proforma-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.92rem; }
+    .proforma-variant-title { font-weight: 700; font-size: 1.05rem; color: #141412; border-bottom: 1px solid #141412; padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .proforma-totals { margin-top: 24px; margin-left: auto; max-width: 400px; width: 100%; }
+    .proforma-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.92rem; gap: 12px; }
     .proforma-row.discount { color: #2b7a52; font-weight: 500; }
     .proforma-row.grand { border-top: 2px solid #141412; margin-top: 8px; padding-top: 10px; font-weight: 700; font-size: 1.15rem; }
+
+    /* MEDIA QUERIES RESPONSIVE (TABLET Y MÓVIL) */
+    @media (max-width: 960px) {
+      .form-grid-modulos,
+      .form-grid-externos,
+      .form-grid-aprendizaje,
+      .form-grid-sheets {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid-modulos .btn,
+      .form-grid-externos .btn,
+      .form-grid-aprendizaje .btn,
+      .form-grid-sheets .btn {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      h1 { font-size: 1.55rem; }
+      .card { padding: 16px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .header-actions select { flex: 1; }
+      .nav-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 6px;
+        margin-bottom: 18px;
+      }
+      .tab-btn { flex: 0 0 auto; padding: 9px 13px; font-size: 0.78rem; }
+      .form-grid-modulos,
+      .form-grid-externos,
+      .form-grid-aprendizaje,
+      .form-grid-sheets,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .mode-bar { flex-direction: column; align-items: stretch; }
+      .mode-bar .field { min-width: 100% !important; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi strong { font-size: 1.1rem; }
+      .proforma-box { padding: 20px 16px; }
+      .proforma-brand h3 { font-size: 1.35rem; }
+      .proforma-totals { max-width: 100%; }
+      .card-actions-flex { width: 100%; }
+      .card-actions-flex .btn { flex: 1; text-align: center; }
+    }
+
+    @media (max-width: 400px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
 
     @page { margin: 12mm; }
     @media print {
       body { background: #ffffff; padding: 0; }
       body * { visibility: hidden; }
       #zona-proforma, #zona-proforma * { visibility: visible; }
-      #zona-proforma { position: absolute; left: 0; top: 0; width: 100%; padding: 10px 20px; border-radius: 0; }
+      #zona-proforma { position: absolute; left: 0; top: 0; width: 100%; padding: 10px 20px; border-radius: 0; overflow: visible; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div>
+      <div class="header-info">
         <h1 id="header-brand-title">Cristian <em>iBamen</em></h1>
         <p style="font-size: 0.85rem; color: var(--text-muted);">Realizador Audiovisual & Fotógrafo · NIT 1083008440-7 · No Responsable de IVA</p>
       </div>
-      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <div class="header-actions">
         <div class="sync-status" id="badge-cloud">☁ Sheets: Conectado</div>
         <div style="background: var(--surface2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; font-family: 'DM Mono', monospace; font-size: 0.8rem;">
           TRM: <strong id="lbl-trm" style="color: var(--accent2);">$4.250</strong> <span id="lbl-trm-src" style="color: var(--text-muted);"></span>
@@ -141,13 +214,13 @@
               <option value="20">20% Negociado</option>
             </select>
           </div>
-          <div id="info-volumen-global" style="font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent2); padding-bottom: 8px;">
+          <div id="info-volumen-global" style="font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent2); padding-bottom: 4px;">
             Volumen total detectado: 0 entregables
           </div>
         </div>
 
         <h2>Agregar Módulo de Servicio</h2>
-        <div class="grid" style="grid-template-columns: 1.1fr 1.3fr 1.2fr 0.9fr 0.6fr 0.6fr auto; align-items: end;">
+        <div class="form-grid-modulos">
           <div class="field">
             <label>Línea de Servicio</label>
             <select id="cot-servicio" onchange="cargarModulosSelect()"></select>
@@ -184,7 +257,7 @@
       <div class="card">
         <h2>Costos Externos (Terceros y Alquileres)</h2>
         <p class="desc">Rubros externos sin afectar tu tarifa base, con comisión de gestión opcional.</p>
-        <div class="grid" style="grid-template-columns: 2fr 1fr 1fr auto; align-items: end;">
+        <div class="form-grid-externos">
           <div class="field"><label>Concepto (ej. Alquiler lente, talento, transporte)</label><input type="text" id="ext-concepto" placeholder="Descripción del costo"></div>
           <div class="field"><label>Costo Base (COP)</label><input type="number" id="ext-costo" value="0" min="0"></div>
           <div class="field"><label>Comisión Gestión (%)</label><input type="number" id="ext-comision" value="10" min="0" max="100"></div>
@@ -193,27 +266,29 @@
       </div>
 
       <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div class="card-header-flex">
           <h2>Detalle de la Cotización Actual</h2>
-          <div style="display: flex; gap: 10px;">
+          <div class="card-actions-flex">
             <button class="btn" onclick="guardarCotizacionEnSheets()">☁ Guardar en Google Sheets</button>
             <button class="btn btn-danger" onclick="limpiarCotizacion()">Vaciar</button>
           </div>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Servicio / Módulo</th>
-              <th>Proyecto / Lote</th>
-              <th>Complejidad</th>
-              <th>Horas Est.</th>
-              <th>Valor Lista Módulo</th>
-              <th>Estado</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="tabla-items-cotizacion"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Servicio / Módulo</th>
+                <th>Proyecto / Lote</th>
+                <th>Complejidad</th>
+                <th>Horas Est.</th>
+                <th>Valor Lista Módulo</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tabla-items-cotizacion"></tbody>
+          </table>
+        </div>
 
         <div class="kpi-grid" id="kpis-cotizacion">
           <div class="kpi">
@@ -245,7 +320,7 @@
       <div class="card">
         <h2>Personalización de Marca y Cliente</h2>
         <p class="desc">Sube tu logo (PNG, JPG o SVG) y define el nombre comercial que aparecerá en el PDF.</p>
-        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; margin-bottom: 14px;">
+        <div class="grid" style="align-items: end; margin-bottom: 14px;">
           <div class="field">
             <label>Nombre Profesional / Marca</label>
             <input type="text" id="brand-nombre" value="Cristian iBamen" oninput="actualizarMarca()">
@@ -272,7 +347,7 @@
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px;">
-          <div class="grid" style="flex: 1; min-width: 300px;">
+          <div class="grid" style="flex: 1; min-width: 240px;">
             <div class="field"><label>Nombre Cliente</label><input type="text" id="cli-nombre" value="Cliente Comercial" oninput="renderizarProforma()"></div>
             <div class="field"><label>Empresa / Marca Cliente</label><input type="text" id="cli-empresa" value="Marca S.A.S." oninput="renderizarProforma()"></div>
             <div class="field"><label>Idioma Propuesta</label>
@@ -282,7 +357,7 @@
               </select>
             </div>
           </div>
-          <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+          <button class="btn" onclick="window.print()" style="width: auto;">Imprimir / Guardar PDF</button>
         </div>
       </div>
 
@@ -313,10 +388,12 @@
 
       <div class="card">
         <h2>Inventario Activo y Depreciación Técnica</h2>
-        <table>
-          <thead><tr><th>Equipo</th><th>Valor Compra</th><th>Vida Útil</th><th>Uso Negocio</th><th>Desgaste Mensual</th></tr></thead>
-          <tbody id="tabla-equipos"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Equipo</th><th>Valor Compra</th><th>Vida Útil</th><th>Uso Negocio</th><th>Desgaste Mensual</th></tr></thead>
+            <tbody id="tabla-equipos"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -353,7 +430,7 @@
       <div class="card">
         <h2>Registro de Tiempos Reales vs. Estimados</h2>
         <p class="desc">Cada muestra se sincroniza con la pestaña <strong>Tiempos_Reales</strong> de tu Google Sheets para calibrar tus tiempos.</p>
-        <div class="grid" style="grid-template-columns: 1fr 1.2fr 0.8fr 0.8fr 0.8fr auto; align-items: end;">
+        <div class="form-grid-aprendizaje">
           <div class="field"><label>Servicio</label><select id="apr-servicio" onchange="cargarModulosAprendizaje()"></select></div>
           <div class="field"><label>Módulo</label><select id="apr-modulo"></select></div>
           <div class="field"><label>Complejidad</label>
@@ -363,10 +440,12 @@
           <div class="field"><label>Min. Reales</label><input type="number" id="apr-real" value="75"></div>
           <button class="btn" onclick="registrarTiempoReal()">Guardar & Sincronizar</button>
         </div>
-        <table style="margin-top: 20px;">
-          <thead><tr><th>Módulo Evaluado</th><th>Muestras</th><th>Promedio Est.</th><th>Promedio Real</th><th>Desviación</th></tr></thead>
-          <tbody id="tabla-aprendizaje"></tbody>
-        </table>
+        <div class="table-wrap" style="margin-top: 20px;">
+          <table>
+            <thead><tr><th>Módulo Evaluado</th><th>Muestras</th><th>Promedio Est.</th><th>Promedio Real</th><th>Desviación</th></tr></thead>
+            <tbody id="tabla-aprendizaje"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -375,7 +454,7 @@
       <div class="card">
         <h2>Sincronización Bidireccional con Google Sheets</h2>
         <p class="desc">Tu hoja de base de datos en Google Sheets ya está preconfigurada y vinculada automáticamente.</p>
-        <div class="grid" style="grid-template-columns: 3fr auto auto; align-items: end;">
+        <div class="form-grid-sheets">
           <div class="field">
             <label>URL de Aplicación Web (Apps Script)</label>
             <input type="url" id="sheets-url" value="https://script.google.com/macros/s/AKfycbyraayn1NC5uM1J5rJVOfoTob9Pxa7CBgM2BDubpWyTHiZV7owRvH88nwSn0SiITEb2/exec">
@@ -718,7 +797,6 @@
         g.maxMeses = Math.max(g.maxMeses, it.meses);
       });
 
-      // Volumen global sumando los entregables principales de todos los lotes de la orden
       let volumenTotalOrden = 0;
       let mesesMaxOrden = 0;
       gruposMap.forEach(g => {
@@ -746,7 +824,6 @@
         const tarifaEfectivaHora = g.horasGrupo > 0 ? (netoGrupo / g.horasGrupo) : tarifaPiso;
         const candadoOk = tarifaEfectivaHora >= (tarifaPiso - 1);
 
-        // Cálculo tributario individual por variante (útil en modo comparativo)
         const superaBaseVar = netoGrupo >= baseMinima4UVT;
         const tasaVar = superaBaseVar ? ((state.tributario.rf + state.tributario.ica) / 100) : 0;
         const brutoConRetVar = (state.tributario.grossup && tasaVar > 0 && tasaVar < 1)
@@ -931,7 +1008,6 @@
       let cuerpoProforma = '';
 
       if (state.modoCotizacion === 'comparativa' && est.gruposEvaluados.length > 0) {
-        // MODO COMPARATIVO: Muestra cada variante como una alternativa independiente en la misma hoja
         cuerpoProforma = est.gruposEvaluados.map((g, vIdx) => {
           const tituloVar = g.nombreProyecto || (esEN ? `Option ${vIdx + 1}` : `Opción ${vIdx + 1}`);
           const filasVar = g.items.map((it, idx) => `
@@ -952,10 +1028,12 @@
                 <span>${tituloVar} (${g.maxCant} ${esEN ? 'deliverables' : 'entregables'})</span>
                 <span>${formatMoney(g.totalConExternosVar)}</span>
               </div>
-              <table class="proforma-table">
-                <thead><tr><th>${esEN ? 'Deliverable / Scope' : 'Entregable / Alcance'}</th><th style="text-align:right;">${esEN ? 'List Value' : 'Valor Lista'}</th></tr></thead>
-                <tbody>${filasVar}</tbody>
-              </table>
+              <div class="table-wrap">
+                <table class="proforma-table">
+                  <thead><tr><th>${esEN ? 'Deliverable / Scope' : 'Entregable / Alcance'}</th><th style="text-align:right;">${esEN ? 'List Value' : 'Valor Lista'}</th></tr></thead>
+                  <tbody>${filasVar}</tbody>
+                </table>
+              </div>
               <div class="proforma-totals" style="margin-top:12px;">
                 <div class="proforma-row"><span>${esEN ? 'Gross Subtotal:' : 'Subtotal Bruto:'}</span><span>${formatMoney(g.brutoGrupo)}</span></div>
                 ${g.pctDescuento > 0 ? `<div class="proforma-row discount"><span>${esEN ? `Option Volume Discount (${Math.round(g.pctDescuento * 100)}%):` : `Descuento por Volumen (${Math.round(g.pctDescuento * 100)}%):`}</span><span>-${formatMoney(g.ahorroGrupo)}</span></div>` : ''}
@@ -967,7 +1045,6 @@
           `;
         }).join('');
       } else {
-        // MODO ORDEN UNIFICADA: Agrupa los lotes y aplica el descuento global a toda la orden
         let filas = '';
         let contador = 1;
 
@@ -1009,10 +1086,12 @@
         });
 
         cuerpoProforma = `
-          <table class="proforma-table">
-            <thead><tr><th>${esEN ? 'Deliverable / Module' : 'Entregable / Módulo'}</th><th style="text-align:right;">${esEN ? 'Investment' : 'Inversión'}</th></tr></thead>
-            <tbody>${filas || '<tr><td colspan="2">Sin ítems seleccionados</td></tr>'}</tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="proforma-table">
+              <thead><tr><th>${esEN ? 'Deliverable / Module' : 'Entregable / Módulo'}</th><th style="text-align:right;">${esEN ? 'Investment' : 'Inversión'}</th></tr></thead>
+              <tbody>${filas || '<tr><td colspan="2">Sin ítems seleccionados</td></tr>'}</tbody>
+            </table>
+          </div>
           <div class="proforma-totals">
             <div class="proforma-row"><span>${esEN ? 'Services Gross Subtotal:' : 'Subtotal Bruto Servicios:'}</span><span>${formatMoney(est.sumBrutoServicios)}</span></div>
             ${est.sumDescuentoGlobal > 0 ? `<div class="proforma-row discount"><span>${esEN ? `Global Volume Discount (${est.volumenTotalOrden} deliverables · ${Math.round(est.pctDescuentoGlobalOrden * 100)}%):` : `Descuento Global por Volumen (${est.volumenTotalOrden} entregables · ${Math.round(est.pctDescuentoGlobalOrden * 100)}%):`}</span><span>-${formatMoney(est.sumDescuentoGlobal)}</span></div>` : ''}
