@@ -345,3 +345,1443 @@
             <input type="url" id="brand-logo-url" placeholder="https://..." oninput="actualizarLogoUrl()">
           </div>
           <div class="field">
+            <label>Mostrar Logo</label>
+            <div style="display: flex; gap: 8px;">
+              <select id="brand-logo-pos" onchange="renderizarProforma()">
+                <option value="izq" selected>Logo + Nombre</option>
+                <option value="solo">Solo Logo</option>
+                <option value="no">Solo Texto</option>
+              </select>
+              <button class="btn btn-danger" onclick="quitarLogo()" title="Quitar logo">×</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px;">
+          <div class="grid" style="flex: 1; min-width: 240px;">
+            <div class="field"><label>Nombre Cliente</label><input type="text" id="cli-nombre" value="Cliente Comercial" oninput="sincronizarClienteInputs('prof')"></div>
+            <div class="field"><label>Empresa / Marca Cliente</label><input type="text" id="cli-empresa" value="Marca S.A.S." oninput="sincronizarClienteInputs('prof')"></div>
+            <div class="field"><label>Idioma Propuesta</label>
+              <select id="cli-idioma" onchange="renderizarProforma()">
+                <option value="es">Español (COP/USD)</option>
+                <option value="en">English (International)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn" onclick="window.print()" style="width: auto;">Imprimir / Guardar PDF</button>
+        </div>
+      </div>
+
+      <div id="zona-proforma" class="proforma-box"></div>
+    </section>
+
+    <!-- TAB 3: HISTORIAL DE COTIZACIONES -->
+    <section id="tab-historial" class="tab-panel">
+      <div class="card">
+        <div class="card-header-flex">
+          <div>
+            <h2>Historial y Control de Estados CRM</h2>
+            <p class="desc" style="margin-bottom: 0;">Cambia el estado directamente en la lista desplegable; se actualizará al instante en el dashboard de tu Google Sheets.</p>
+          </div>
+          <div class="card-actions-flex" style="align-items: center;">
+            <span id="hist-sync-msg" style="font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--green);"></span>
+            <button class="btn btn-ghost" onclick="sincronizarDesdeSheets()">↻ Actualizar desde Sheets</button>
+          </div>
+        </div>
+
+        <div class="mode-bar" style="margin-top: 14px;">
+          <div class="field" style="flex: 2; min-width: 220px;">
+            <label>Buscar por Código, Cliente o Empresa</label>
+            <input type="text" id="hist-buscar" placeholder="Ej. IBAMEN-2026 o nombre de cliente..." oninput="renderizarHistorial()">
+          </div>
+          <div class="field" style="flex: 1; min-width: 180px;">
+            <label>Filtrar por Estado</label>
+            <select id="hist-filtro-estado" onchange="renderizarHistorial()">
+              <option value="TODOS" selected>Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Enviada">Enviada</option>
+              <option value="En negociación">En negociación</option>
+              <option value="Aprobado">Aprobado</option>
+              <option value="Recotizado">Recotizado</option>
+              <option value="Rechazado">Rechazado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 16px;">
+          <div class="kpi">
+            <span>Total Cotizaciones</span>
+            <strong id="hist-kpi-count">0</strong>
+          </div>
+          <div class="kpi">
+            <span>Monto Total Cotizado</span>
+            <strong id="hist-kpi-total">$0</strong>
+          </div>
+          <div class="kpi gold">
+            <span>Total Aprobado</span>
+            <strong id="hist-kpi-aprobado">$0</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código Cotización</th>
+                <th>Fecha</th>
+                <th>Cliente / Empresa</th>
+                <th>Subtotal Servicios</th>
+                <th>Total Final</th>
+                <th>Estado CRM (Editable)</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-historial"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FINANZAS Y EQUIPOS -->
+    <section id="tab-finanzas" class="tab-panel">
+      <div class="card">
+        <h2>Estructura Financiera Base, Margen Comercial y Tarifa Piso</h2>
+        <p class="desc">Tu Tarifa Hora Piso cubre gastos operativos, depreciación, reservas (20%) y meta de utilidad. El <strong>Margen Comercial (%)</strong> crea un colchón sobre la tarifa piso para otorgar descuentos por volumen sin comprometer tu rentabilidad.</p>
+        <div class="grid">
+          <div class="field"><label>Tu Ingreso Fijo (COP)</label><input type="number" id="fin-user" onchange="recalcularFinanzas()"></div>
+          <div class="field"><label>Ingreso Fijo Esposa (COP)</label><input type="number" id="fin-wife" onchange="recalcularFinanzas()"></div>
+          <div class="field"><label>Gastos Fijos Hogar (COP)</label><input type="number" id="fin-hogar" onchange="recalcularFinanzas()"></div>
+          <div class="field"><label>Meta Utilidad Libre (COP)</label><input type="number" id="fin-meta" onchange="recalcularFinanzas()"></div>
+          <div class="field"><label>Suscripciones Software/Mes</label><input type="number" id="fin-subs" onchange="recalcularFinanzas()"></div>
+          <div class="field"><label>Horas Productivas/Mes</label><input type="number" id="fin-horas" onchange="recalcularFinanzas()"></div>
+          <div class="field"><label>Margen Comercial Colchón (%)</label><input type="number" id="fin-margen" min="0" max="200" onchange="recalcularFinanzas()"></div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><span>Depreciación Mensual Equipos</span><strong id="kpi-dep">$0</strong></div>
+          <div class="kpi"><span>Costo Operativo + Reservas</span><strong id="kpi-op">$0</strong></div>
+          <div class="kpi"><span>Tarifa Hora Piso (Intocable)</span><strong id="kpi-piso">$0</strong></div>
+          <div class="kpi gold"><span>Tarifa Hora Comercial (Lista)</span><strong id="kpi-comercial">$0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Inventario Activo y Depreciación Técnica</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Equipo</th><th>Valor Compra</th><th>Vida Útil</th><th>Uso Negocio</th><th>Desgaste Mensual</th></tr></thead>
+            <tbody id="tabla-equipos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TRIBUTARIO CALIBRADO CON RUT -->
+    <section id="tab-tributario" class="tab-panel">
+      <div class="card">
+        <h2>Perfil Tributario (RUT: 1083008440-7 · CIIU 7310 / 7420)</h2>
+        <p class="desc">Configurado como Persona Natural · No Responsable de IVA (Código 49) domiciliado en Bogotá D.C.</p>
+        <div class="grid">
+          <div class="field">
+            <label>Perfil de Retención del Cliente</label>
+            <select id="trib-perfil" onchange="aplicarPerfilTributario()">
+              <option value="prod_4" selected>Empresa Nacional · Producción/Foto (4% RF + 0.966% ICA)</option>
+              <option value="hon_10">Empresa Nacional · Honorarios/Guion (10% RF + 0.966% ICA)</option>
+              <option value="natural_0">Persona Natural No Retenedora (0%)</option>
+              <option value="ext_0">Cliente Extranjero / Exportación (0%)</option>
+            </select>
+          </div>
+          <div class="field"><label>Retefuente (%)</label><input type="number" step="0.1" id="trib-rf" value="4.0" onchange="guardarTributario()"></div>
+          <div class="field"><label>ReteICA Bogotá (%)</label><input type="number" step="0.001" id="trib-ica" value="0.966" onchange="guardarTributario()"></div>
+          <div class="field"><label>UVT 2026 (Base 4 UVT = $209.496)</label><input type="number" id="trib-uvt" value="52374" onchange="guardarTributario()"></div>
+          <div class="field"><label>Proteger Ingreso Neto (Gross-Up)</label>
+            <select id="trib-grossup" onchange="guardarTributario()">
+              <option value="true" selected>Sí (Trasladar retención al cliente)</option>
+              <option value="false">No (Asumir retención de mi margen)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: APRENDIZAJE -->
+    <section id="tab-aprendizaje" class="tab-panel">
+      <div class="card">
+        <h2>Registro de Tiempos Reales vs. Estimados</h2>
+        <p class="desc">Cada muestra se sincroniza con la pestaña <strong>Tiempos_Reales</strong> de tu Google Sheets para calibrar tus tiempos.</p>
+        <div class="form-grid-aprendizaje">
+          <div class="field"><label>Servicio</label><select id="apr-servicio" onchange="cargarModulosAprendizaje()"></select></div>
+          <div class="field"><label>Módulo</label><select id="apr-modulo"></select></div>
+          <div class="field"><label>Complejidad</label>
+            <select id="apr-comp"><option value="basica">Básica</option><option value="media" selected>Media</option><option value="alta">Alta</option></select>
+          </div>
+          <div class="field"><label>Min. Estimados</label><input type="number" id="apr-est" value="60"></div>
+          <div class="field"><label>Min. Reales</label><input type="number" id="apr-real" value="75"></div>
+          <button class="btn" onclick="registrarTiempoReal()">Guardar & Sincronizar</button>
+        </div>
+        <div class="table-wrap" style="margin-top: 20px;">
+          <table>
+            <thead><tr><th>Módulo Evaluado</th><th>Muestras</th><th>Promedio Est.</th><th>Promedio Real</th><th>Desviación</th></tr></thead>
+            <tbody id="tabla-aprendizaje"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: CONEXIÓN GOOGLE SHEETS -->
+    <section id="tab-sheets" class="tab-panel">
+      <div class="card">
+        <h2>Sincronización Bidireccional con Google Sheets</h2>
+        <p class="desc">Tu hoja de base de datos en Google Sheets ya está preconfigurada y vinculada automáticamente.</p>
+        <div class="form-grid-sheets">
+          <div class="field">
+            <label>URL de Aplicación Web (Apps Script)</label>
+            <input type="url" id="sheets-url" value="https://script.google.com/macros/s/AKfycbyraayn1NC5uM1J5rJVOfoTob9Pxa7CBgM2BDubpWyTHiZV7owRvH88nwSn0SiITEb2/exec">
+          </div>
+          <button class="btn" onclick="guardarUrlSheets()">Actualizar URL</button>
+          <button class="btn btn-ghost" onclick="sincronizarDesdeSheets()">↻ Leer Datos de Sheets</button>
+        </div>
+        <p id="sheets-log" style="margin-top: 14px; font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--green);">✓ URL vinculada por defecto.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyraayn1NC5uM1J5rJVOfoTob9Pxa7CBgM2BDubpWyTHiZV7owRvH88nwSn0SiITEb2/exec';
+
+    const ESTADOS_CRM = [
+      'Pendiente',
+      'Enviada',
+      'En negociación',
+      'Aprobado',
+      'Recotizado',
+      'Rechazado'
+    ];
+
+    const CATALOGO = {
+      PROD: {
+        nombre: 'Producción audiovisual para marcas',
+        modulos: {
+          'Desarrollo creativo': { basica: 60, media: 180, alta: 360 },
+          'Preproducción': { basica: 45, media: 195, alta: 435 },
+          'Producción audiovisual': { basica: 40, media: 90, alta: 150 },
+          'Postproducción': { basica: 60, media: 150, alta: 300 },
+          'Selección y entrega de originales': { basica: 30, media: 60, alta: 120 },
+          'Versiones y adaptaciones': { basica: 15, media: 30, alta: 60 },
+          'Sesión o jornada adicional': { basica: 240, media: 240, alta: 240 }
+        }
+      },
+      FOTO: {
+        nombre: 'Fotografía comercial y editorial',
+        modulos: {
+          'Preproducción fotográfica': { basica: 30, media: 30, alta: 60 },
+          'Dirección de arte': { basica: 30, media: 60, alta: 120 },
+          'Sesión fotográfica': { basica: 60, media: 120, alta: 240 },
+          'Selección y edición básica': { basica: 40, media: 80, alta: 160 },
+          'Retoque avanzado': { basica: 10, media: 20, alta: 40 },
+          'Fotomontaje y composición': { basica: 60, media: 120, alta: 240 },
+          'Entrega de originales': { basica: 30, media: 30, alta: 30 },
+          'Sesión adicional': { basica: 120, media: 120, alta: 120 }
+        }
+      },
+      UGC: {
+        nombre: 'Creación de contenido UGC',
+        modulos: {
+          'Concepto creativo': { basica: 30, media: 30, alta: 60 },
+          'Guion y estructura': { basica: 30, media: 60, alta: 90 },
+          'Producción y grabación': { basica: 30, media: 60, alta: 120 },
+          'Participación en cámara': { basica: 30, media: 60, alta: 120 },
+          'Postproducción': { basica: 45, media: 90, alta: 180 },
+          'Versiones y adaptaciones': { basica: 15, media: 30, alta: 60 },
+          'Entrega de originales': { basica: 20, media: 20, alta: 20 }
+        }
+      },
+      CREA: {
+        nombre: 'Contenido en canales propios (Cristian iBamen)',
+        modulos: {
+          'Concepto e integración': { basica: 30, media: 60, alta: 120 },
+          'Guion y estructura': { basica: 30, media: 45, alta: 90 },
+          'Producción audiovisual': { basica: 60, media: 90, alta: 180 },
+          'Postproducción': { basica: 60, media: 120, alta: 240 },
+          'Publicación y distribución': { basica: 20, media: 20, alta: 40 },
+          'Contenido multiplataforma': { basica: 30, media: 60, alta: 120 }
+        }
+      },
+      POST: {
+        nombre: 'Postproducción y finishing',
+        modulos: {
+          'Revisión y diagnóstico': { basica: 20, media: 20, alta: 20 },
+          'Organización de material': { basica: 20, media: 40, alta: 80 },
+          'Montaje y edición': { basica: 60, media: 120, alta: 240 },
+          'Corrección de color': { basica: 30, media: 60, alta: 120 },
+          'Colorización y look': { basica: 30, media: 60, alta: 120 },
+          'Finishing de imagen': { basica: 15, media: 30, alta: 60 },
+          'Tratamiento de audio': { basica: 20, media: 40, alta: 80 },
+          'Diseño sonoro y música': { basica: 30, media: 60, alta: 120 },
+          'Textos, subtítulos y gráficos': { basica: 35, media: 70, alta: 140 },
+          'Versiones y adaptaciones': { basica: 15, media: 30, alta: 60 },
+          'Entrega de proyecto editable': { basica: 30, media: 30, alta: 30 }
+        }
+      },
+      EVEN: {
+        nombre: 'Cobertura audiovisual de eventos',
+        modulos: {
+          'Preproducción y coordinación': { basica: 60, media: 60, alta: 120 },
+          'Cobertura fotográfica': { basica: 120, media: 180, alta: 360 },
+          'Cobertura audiovisual': { basica: 120, media: 180, alta: 360 },
+          'Entrega fotográfica': { basica: 60, media: 60, alta: 60 },
+          'Edición de video': { basica: 60, media: 120, alta: 240 },
+          'Entrega durante el evento': { basica: 30, media: 30, alta: 30 },
+          'Entrevistas y testimonios': { basica: 30, media: 60, alta: 120 },
+          'Entrega de originales': { basica: 30, media: 30, alta: 30 },
+          'Personal y recursos adicionales': { basica: 60, media: 120, alta: 240 }
+        }
+      }
+    };
+
+    const STORAGE_KEY = 'calculadora_ibamen_db_v7';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      marca: { nombre: 'Cristian iBamen', logoData: '' },
+      clienteActual: { nombre: 'Cliente Comercial', empresa: 'Marca S.A.S.' },
+      modoCotizacion: 'unificada',
+      descOverride: 'auto',
+      finanzas: { user: 1300000, wife: 3200000, hogar: 4800000, meta: 2000000, subs: 126044, horas: 120, margen: 20 },
+      tributario: { perfil: 'prod_4', rf: 4.0, ica: 0.966, uvt: 52374, grossup: true },
+      equipos: [
+        { nombre: 'Fujifilm X-H2S (Cuerpo)', valor: 12500000, vida: 60, residual: 0.20, uso: 1.0 },
+        { nombre: 'Xiaomi 17T Pro', valor: 4000000, vida: 36, residual: 0.15, uso: 0.5 },
+        { nombre: 'Upgrade Tarjeta Gráfica PC', valor: 1700000, vida: 48, residual: 0.15, uso: 1.0 },
+        { nombre: 'Lente 14 mm', valor: 1500000, vida: 60, residual: 0.20, uso: 1.0 },
+        { nombre: 'DJI Mic Mini (1ra gen)', valor: 650000, vida: 48, residual: 0.10, uso: 1.0 },
+        { nombre: 'Upgrade RAM PC', valor: 350000, vida: 48, residual: 0.00, uso: 1.0 },
+        { nombre: 'Luz Ulanzi 40W Pro', valor: 350000, vida: 48, residual: 0.10, uso: 1.0 }
+      ],
+      itemsCotizacion: [],
+      externos: [],
+      historialCotizaciones: [],
+      ultimaCotizacionId: '',
+      aprendizaje: {},
+      consecutivo: 1,
+      sheetsUrl: DEFAULT_SHEETS_URL,
+      trm: 4250
+    };
+
+    if (!state.sheetsUrl) state.sheetsUrl = DEFAULT_SHEETS_URL;
+    if (!state.marca) state.marca = { nombre: 'Cristian iBamen', logoData: '' };
+    if (!state.clienteActual) state.clienteActual = { nombre: 'Cliente Comercial', empresa: 'Marca S.A.S.' };
+    if (!Array.isArray(state.historialCotizaciones)) state.historialCotizaciones = [];
+    if (state.finanzas.margen === undefined) state.finanzas.margen = 20;
+    if (!state.modoCotizacion) state.modoCotizacion = 'unificada';
+    if (!state.descOverride) state.descOverride = 'auto';
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function sincronizarClienteInputs(origen) {
+      if (origen === 'cot') {
+        state.clienteActual.nombre = document.getElementById('cot-cli-nombre').value;
+        state.clienteActual.empresa = document.getElementById('cot-cli-empresa').value;
+        document.getElementById('cli-nombre').value = state.clienteActual.nombre;
+        document.getElementById('cli-empresa').value = state.clienteActual.empresa;
+      } else {
+        state.clienteActual.nombre = document.getElementById('cli-nombre').value;
+        state.clienteActual.empresa = document.getElementById('cli-empresa').value;
+        document.getElementById('cot-cli-nombre').value = state.clienteActual.nombre;
+        document.getElementById('cot-cli-empresa').value = state.clienteActual.empresa;
+      }
+      save();
+      renderizarProforma();
+    }
+
+    function obtenerProximoCodigo() {
+      const primerSrv = state.itemsCotizacion.length > 0 ? state.itemsCotizacion[0].srv : 'SERV';
+      const maxNum = Math.max(state.consecutivo, state.historialCotizaciones.length + 1);
+      return `IBAMEN-${new Date().getFullYear()}-${primerSrv}-${String(maxNum).padStart(3, '0')}`;
+    }
+
+    function actualizarEtiquetaCodigo() {
+      const el = document.getElementById('lbl-codigo-activo');
+      if (!el) return;
+      if (state.ultimaCotizacionId) {
+        el.textContent = `Cotización activa en edición: ${state.ultimaCotizacionId} (puedes cerrar una opción abajo)`;
+      } else {
+        el.textContent = `Próximo código a emitir: ${obtenerProximoCodigo()}`;
+      }
+    }
+
+    function cambiarModoCotizacion() {
+      state.modoCotizacion = document.getElementById('cot-modo').value;
+      state.descOverride = document.getElementById('cot-desc-override').value;
+      save();
+      renderizarCotizacion();
+      renderizarProforma();
+    }
+
+    function actualizarMarca() {
+      state.marca.nombre = document.getElementById('brand-nombre').value.trim() || 'Cristian iBamen';
+      save();
+      renderizarProforma();
+    }
+
+    function cargarLogoArchivo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.marca.logoData = e.target.result;
+        document.getElementById('brand-logo-url').value = '';
+        save();
+        renderizarProforma();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function actualizarLogoUrl() {
+      const url = document.getElementById('brand-logo-url').value.trim();
+      state.marca.logoData = url;
+      save();
+      renderizarProforma();
+    }
+
+    function quitarLogo() {
+      state.marca.logoData = '';
+      document.getElementById('brand-logo-file').value = '';
+      document.getElementById('brand-logo-url').value = '';
+      save();
+      renderizarProforma();
+    }
+
+    function formatMoney(cop) {
+      const moneda = document.getElementById('sel-moneda').value;
+      if (moneda === 'USD') {
+        return '$' + (cop / state.trm).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+      }
+      return '$' + Math.round(cop).toLocaleString('es-CO') + ' COP';
+    }
+
+    async function cargarTRM() {
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        const data = await res.json();
+        if (data?.rates?.COP) {
+          state.trm = Math.round(data.rates.COP * 100) / 100;
+          document.getElementById('lbl-trm-src').textContent = '(En vivo)';
+          save();
+        }
+      } catch {
+        document.getElementById('lbl-trm-src').textContent = '(Offline)';
+      }
+      document.getElementById('lbl-trm').textContent = '$' + state.trm.toLocaleString('es-CO');
+    }
+
+    function obtenerTarifas() {
+      const depTotal = state.equipos.reduce((acc, eq) => acc + (((eq.valor * (1 - eq.residual)) / eq.vida) * eq.uso), 0);
+      const brechaHogar = Math.max(0, state.finanzas.hogar - (state.finanzas.user + state.finanzas.wife));
+      const baseOperativa = state.finanzas.subs + depTotal + brechaHogar + state.finanzas.meta;
+      const conReservas = baseOperativa / (1 - 0.20);
+      const tarifaPiso = Math.max(8668, conReservas / state.finanzas.horas);
+      const margenComercial = (state.finanzas.margen || 0) / 100;
+      const tarifaComercial = tarifaPiso * (1 + margenComercial);
+
+      document.getElementById('kpi-dep').textContent = formatMoney(depTotal);
+      document.getElementById('kpi-op').textContent = formatMoney(conReservas);
+      document.getElementById('kpi-piso').textContent = formatMoney(tarifaPiso);
+      document.getElementById('kpi-comercial').textContent = formatMoney(tarifaComercial);
+      return { tarifaPiso, tarifaComercial };
+    }
+
+    function abrirTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+      if (id === 'tab-proforma') renderizarProforma();
+      if (id === 'tab-historial') renderizarHistorial();
+    }
+
+    function cargarSelectsCatalogo() {
+      const s1 = document.getElementById('cot-servicio');
+      const s2 = document.getElementById('apr-servicio');
+      s1.innerHTML = s2.innerHTML = Object.entries(CATALOGO).map(([k, v]) => `<option value="${k}">${k} - ${v.nombre}</option>`).join('');
+      cargarModulosSelect();
+      cargarModulosAprendizaje();
+    }
+
+    function cargarModulosSelect() {
+      const srv = document.getElementById('cot-servicio').value;
+      const modSel = document.getElementById('cot-modulo');
+      modSel.innerHTML = Object.keys(CATALOGO[srv].modulos).map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    function cargarModulosAprendizaje() {
+      const srv = document.getElementById('apr-servicio').value;
+      const modSel = document.getElementById('apr-modulo');
+      modSel.innerHTML = Object.keys(CATALOGO[srv].modulos).map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    function actualizarDatalistProyectos() {
+      const proyectosUnicos = [...new Set(state.itemsCotizacion.map(it => it.proyecto).filter(Boolean))];
+      document.getElementById('lista-proyectos').innerHTML = proyectosUnicos.map(p => `<option value="${p}">`).join('');
+    }
+
+    function agregarItemCotizacion() {
+      const srv = document.getElementById('cot-servicio').value;
+      const mod = document.getElementById('cot-modulo').value;
+      const proyecto = document.getElementById('cot-proyecto').value.trim();
+      const comp = document.getElementById('cot-complejidad').value;
+      const cant = parseInt(document.getElementById('cot-cantidad').value) || 1;
+      const meses = parseInt(document.getElementById('cot-meses').value) || 0;
+
+      const keyApr = `${srv} · ${mod} (${comp})`;
+      const datosApr = state.aprendizaje[keyApr];
+      const minBase = (datosApr && datosApr.muestras >= 2)
+        ? Math.round(datosApr.sumReal / datosApr.muestras)
+        : CATALOGO[srv].modulos[mod][comp];
+
+      const mult = comp === 'alta' ? 1.75 : (comp === 'media' ? 1.35 : 1.0);
+      const { tarifaComercial } = obtenerTarifas();
+      const horas = (minBase / 60) * mult;
+      const horasTotal = horas * cant;
+      const bruto = horasTotal * tarifaComercial;
+
+      state.itemsCotizacion.push({ srv, mod, proyecto, comp, cant, meses, horasTotal, bruto });
+      save();
+      actualizarDatalistProyectos();
+      renderizarCotizacion();
+    }
+
+    function agregarCostoExterno() {
+      const concepto = document.getElementById('ext-concepto').value.trim();
+      const costo = parseFloat(document.getElementById('ext-costo').value) || 0;
+      const comision = parseFloat(document.getElementById('ext-comision').value) || 0;
+      if (!concepto || costo <= 0) return;
+      state.externos.push({ concepto, costo, comision, total: costo * (1 + comision / 100) });
+      document.getElementById('ext-concepto').value = '';
+      document.getElementById('ext-costo').value = '0';
+      save();
+      renderizarCotizacion();
+    }
+
+    function eliminarItem(idx, esExterno) {
+      if (esExterno) state.externos.splice(idx, 1);
+      else state.itemsCotizacion.splice(idx, 1);
+      save();
+      actualizarDatalistProyectos();
+      renderizarCotizacion();
+    }
+
+    function limpiarCotizacion() {
+      state.itemsCotizacion = [];
+      state.externos = [];
+      state.ultimaCotizacionId = '';
+      save();
+      actualizarDatalistProyectos();
+      renderizarCotizacion();
+    }
+
+    function aplicarPerfilTributario() {
+      const perfil = document.getElementById('trib-perfil').value;
+      const rfInput = document.getElementById('trib-rf');
+      const icaInput = document.getElementById('trib-ica');
+
+      if (perfil === 'prod_4') { rfInput.value = 4.0; icaInput.value = 0.966; }
+      else if (perfil === 'hon_10') { rfInput.value = 10.0; icaInput.value = 0.966; }
+      else { rfInput.value = 0.0; icaInput.value = 0.0; }
+
+      guardarTributario();
+    }
+
+    function obtenerPorcentajeDescuento(cantTotal, mesesMax) {
+      if (state.descOverride !== 'auto') {
+        return (parseFloat(state.descOverride) || 0) / 100;
+      }
+      const descVol = cantTotal >= 20 ? 0.20 : (cantTotal >= 10 ? 0.15 : (cantTotal >= 5 ? 0.10 : (cantTotal >= 3 ? 0.05 : 0)));
+      const descRec = mesesMax >= 12 ? 0.20 : (mesesMax >= 6 ? 0.15 : (mesesMax >= 4 ? 0.12 : (mesesMax >= 2 ? 0.08 : 0)));
+      return Math.max(descVol, descRec);
+    }
+
+    function calcularEstructuraCotizacion() {
+      const { tarifaPiso } = obtenerTarifas();
+      const gruposMap = new Map();
+
+      state.itemsCotizacion.forEach((it, idx) => {
+        const claveGrupo = it.proyecto ? it.proyecto : `__INDIVIDUAL_${idx}`;
+        if (!gruposMap.has(claveGrupo)) {
+          gruposMap.set(claveGrupo, {
+            claveGrupo,
+            nombreProyecto: it.proyecto || '',
+            esAgrupado: Boolean(it.proyecto),
+            items: [],
+            brutoGrupo: 0,
+            horasGrupo: 0,
+            maxCant: 0,
+            maxMeses: 0
+          });
+        }
+        const g = gruposMap.get(claveGrupo);
+        g.items.push({ ...it, originalIndex: idx });
+        g.brutoGrupo += it.bruto;
+        g.horasGrupo += it.horasTotal;
+        g.maxCant = Math.max(g.maxCant, it.cant);
+        g.maxMeses = Math.max(g.maxMeses, it.meses);
+      });
+
+      let volumenTotalOrden = 0;
+      let mesesMaxOrden = 0;
+      gruposMap.forEach(g => {
+        volumenTotalOrden += g.maxCant;
+        mesesMaxOrden = Math.max(mesesMaxOrden, g.maxMeses);
+      });
+
+      const pctDescuentoGlobalOrden = obtenerPorcentajeDescuento(volumenTotalOrden, mesesMaxOrden);
+
+      let sumBrutoServicios = 0;
+      let sumDescuentoGlobal = 0;
+      let sumNetoServicios = 0;
+      const gruposEvaluados = [];
+
+      const sumExternos = state.externos.reduce((a, b) => a + b.total, 0);
+      const baseMinima4UVT = 4 * (state.tributario.uvt || 52374);
+
+      gruposMap.forEach(g => {
+        const pctDescuento = state.modoCotizacion === 'unificada'
+          ? pctDescuentoGlobalOrden
+          : obtenerPorcentajeDescuento(g.maxCant, g.maxMeses);
+
+        const ahorroGrupo = g.brutoGrupo * pctDescuento;
+        const netoGrupo = g.brutoGrupo - ahorroGrupo;
+        const tarifaEfectivaHora = g.horasGrupo > 0 ? (netoGrupo / g.horasGrupo) : tarifaPiso;
+        const candadoOk = tarifaEfectivaHora >= (tarifaPiso - 1);
+
+        const superaBaseVar = netoGrupo >= baseMinima4UVT;
+        const tasaVar = superaBaseVar ? ((state.tributario.rf + state.tributario.ica) / 100) : 0;
+        const brutoConRetVar = (state.tributario.grossup && tasaVar > 0 && tasaVar < 1)
+          ? (netoGrupo / (1 - tasaVar))
+          : netoGrupo;
+        const impVar = brutoConRetVar - netoGrupo;
+        const totalConExternosVar = brutoConRetVar + sumExternos;
+
+        sumBrutoServicios += g.brutoGrupo;
+        sumDescuentoGlobal += ahorroGrupo;
+        sumNetoServicios += netoGrupo;
+
+        gruposEvaluados.push({
+          ...g,
+          pctDescuento,
+          ahorroGrupo,
+          netoGrupo,
+          tarifaEfectivaHora,
+          candadoOk,
+          impVar,
+          totalConExternosVar
+        });
+      });
+
+      const superaBase = sumNetoServicios >= baseMinima4UVT;
+      const rfAplicable = superaBase ? state.tributario.rf : 0;
+      const icaAplicable = superaBase ? state.tributario.ica : 0;
+      const tasaTotalRet = (rfAplicable + icaAplicable) / 100;
+
+      let totalServiciosConRet = sumNetoServicios;
+      if (state.tributario.grossup && tasaTotalRet > 0 && tasaTotalRet < 1) {
+        totalServiciosConRet = sumNetoServicios / (1 - tasaTotalRet);
+      }
+
+      const ajusteImpuestos = totalServiciosConRet - sumNetoServicios;
+      const granTotal = totalServiciosConRet + sumExternos;
+
+      return {
+        gruposEvaluados,
+        volumenTotalOrden,
+        pctDescuentoGlobalOrden,
+        sumBrutoServicios,
+        sumDescuentoGlobal,
+        sumNetoServicios,
+        sumExternos,
+        ajusteImpuestos,
+        granTotal,
+        superaBase
+      };
+    }
+
+    async function cerrarConVariante(grupoIndex) {
+      const est = calcularEstructuraCotizacion();
+      const grupoGanador = est.gruposEvaluados[grupoIndex];
+      if (!grupoGanador) return;
+
+      const nombreOpcion = grupoGanador.nombreProyecto || `Opción ${grupoIndex + 1}`;
+      const confirmar = confirm(
+        `¿Confirmas cerrar y APROBAR esta cotización únicamente con "${nombreOpcion}" por ${formatMoney(grupoGanador.totalConExternosVar)}?\n\nSe descartarán las demás opciones y se actualizará el historial en Google Sheets.`
+      );
+      if (!confirmar) return;
+
+      // Filtrar ítems dejando solo los del paquete elegido
+      const indicesGanadores = new Set(grupoGanador.items.map(it => it.originalIndex));
+      state.itemsCotizacion = state.itemsCotizacion.filter((_, idx) => indicesGanadores.has(idx));
+      state.modoCotizacion = 'unificada';
+      document.getElementById('cot-modo').value = 'unificada';
+
+      // Etiquetar cliente con la opción elegida (sin duplicar si ya tiene etiqueta)
+      const baseCliente = (document.getElementById('cot-cli-nombre').value.trim() || 'Cliente Comercial')
+        .replace(/\s*\[Opción:.*?\]/g, '');
+      const clienteConOpcion = `${baseCliente} [Opción: ${nombreOpcion}]`;
+      state.clienteActual.nombre = clienteConOpcion;
+      document.getElementById('cot-cli-nombre').value = clienteConOpcion;
+      document.getElementById('cli-nombre').value = clienteConOpcion;
+
+      const empresaNom = document.getElementById('cot-cli-empresa').value.trim() || 'Marca S.A.S.';
+      const monedaSel = document.getElementById('sel-moneda').value;
+
+      // Recalcular estructura final solo con el paquete ganador
+      const estFinal = calcularEstructuraCotizacion();
+
+      // Determinar el código de cotización a actualizar (el activo o uno nuevo)
+      const idCot = state.ultimaCotizacionId || obtenerProximoCodigo();
+
+      const itemsParaSheets = [];
+      estFinal.gruposEvaluados.forEach(g => {
+        g.items.forEach(it => {
+          itemsParaSheets.push({
+            srv: it.srv,
+            mod: it.proyecto ? `${it.mod} [${it.proyecto}]` : it.mod,
+            comp: it.comp,
+            cant: it.cant,
+            horasTotal: it.horasTotal,
+            desc: g.pctDescuento,
+            neto: Math.round(it.bruto * (1 - g.pctDescuento))
+          });
+        });
+      });
+
+      const subFinal = monedaSel === 'USD' ? Number((estFinal.sumNetoServicios / state.trm).toFixed(2)) : Math.round(estFinal.sumNetoServicios);
+      const totFinal = monedaSel === 'USD' ? Number((estFinal.granTotal / state.trm).toFixed(2)) : Math.round(estFinal.granTotal);
+
+      const idxExistente = state.historialCotizaciones.findIndex(c => c.id === idCot);
+      if (idxExistente !== -1) {
+        state.historialCotizaciones[idxExistente].cliente = clienteConOpcion;
+        state.historialCotizaciones[idxExistente].empresa = empresaNom;
+        state.historialCotizaciones[idxExistente].moneda = monedaSel;
+        state.historialCotizaciones[idxExistente].subtotal = subFinal;
+        state.historialCotizaciones[idxExistente].total = totFinal;
+        state.historialCotizaciones[idxExistente].estado = 'Aprobado';
+      } else {
+        state.historialCotizaciones.push({
+          fecha: new Date().toISOString().slice(0, 10),
+          id: idCot,
+          cliente: clienteConOpcion,
+          empresa: empresaNom,
+          moneda: monedaSel,
+          subtotal: subFinal,
+          total: totFinal,
+          estado: 'Aprobado'
+        });
+        state.consecutivo += 1;
+      }
+
+      state.ultimaCotizacionId = idCot;
+      save();
+      renderizarCotizacion();
+      renderizarProforma();
+      renderizarHistorial();
+
+      if (state.sheetsUrl) {
+        try {
+          await fetch(state.sheetsUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tipo: 'CERRAR_VARIANTE',
+              datos: {
+                idCotizacion: idCot,
+                clienteActualizado: clienteConOpcion,
+                empresa: empresaNom,
+                moneda: monedaSel,
+                trm: state.trm,
+                opcionElegida: nombreOpcion,
+                subtotalServicios: Math.round(estFinal.sumNetoServicios),
+                totalExternos: Math.round(estFinal.sumExternos),
+                ajusteImpuestos: Math.round(estFinal.ajusteImpuestos),
+                granTotal: Math.round(estFinal.granTotal),
+                items: itemsParaSheets
+              }
+            })
+          });
+          alert(`✓ Cotización ${idCot} cerrada y APROBADA con "${nombreOpcion}".\nSe actualizó el total y el detalle en Google Sheets.`);
+        } catch (err) {
+          alert(`✓ Cerrada localmente con "${nombreOpcion}", pero hubo un fallo de red al enviar a Sheets.`);
+        }
+      } else {
+        alert(`✓ Cotización ${idCot} cerrada y APROBADA localmente con "${nombreOpcion}".`);
+      }
+    }
+
+    function renderizarCotizacion() {
+      actualizarEtiquetaCodigo();
+      const tbody = document.getElementById('tabla-items-cotizacion');
+      const est = calcularEstructuraCotizacion();
+
+      document.getElementById('info-volumen-global').textContent = state.modoCotizacion === 'unificada'
+        ? `Orden Unificada: ${est.volumenTotalOrden} entregables → Desc. Global ${Math.round(est.pctDescuentoGlobalOrden * 100)}%`
+        : `Modo Comparativo: Cada opción calcula su propio descuento independiente (puedes cerrar la ganadora abajo)`;
+
+      let html = '';
+
+      est.gruposEvaluados.forEach(g => {
+        if (g.esAgrupado) {
+          html += `
+            <tr class="project-group-row">
+              <td colspan="4">
+                <strong>📁 ${state.modoCotizacion === 'comparativa' ? 'VARIANTE / PAQUETE:' : 'LOTE / SUB-PAQUETE:'} ${g.nombreProyecto}</strong> · (${g.maxCant} entregables · ${g.horasGrupo.toFixed(1)} h)
+              </td>
+              <td>
+                Bruto: ${formatMoney(g.brutoGrupo)}<br>
+                <span style="color: var(--green);">Desc. (${Math.round(g.pctDescuento * 100)}%): -${formatMoney(g.ahorroGrupo)}</span><br>
+                <strong>Neto: ${formatMoney(g.netoGrupo)}</strong>
+              </td>
+              <td>
+                <span class="badge ${g.candadoOk ? 'badge-ok' : 'badge-warn'}">
+                  ${g.candadoOk ? 'Margen OK' : 'Bajo Piso'}
+                </span>
+              </td>
+              <td></td>
+            </tr>
+          `;
+        }
+
+        g.items.forEach(it => {
+          const itemNetoIndiv = it.bruto * (1 - g.pctDescuento);
+          html += `
+            <tr>
+              <td style="${g.esAgrupado ? 'padding-left: 24px;' : ''}"><strong>[${it.srv}]</strong> ${it.mod} (×${it.cant})</td>
+              <td style="color: var(--text-muted); font-size: 0.82rem;">${it.proyecto || 'Ítem suelto'}</td>
+              <td style="text-transform: capitalize;">${it.comp}</td>
+              <td>${it.horasTotal.toFixed(1)} h</td>
+              <td>
+                ${formatMoney(it.bruto)}
+                ${!g.esAgrupado && g.pctDescuento > 0 ? `<br><span style="color:var(--green); font-size:0.78rem;">Desc. ${Math.round(g.pctDescuento * 100)}%: ${formatMoney(itemNetoIndiv)}</span>` : ''}
+              </td>
+              <td>
+                ${g.esAgrupado
+                  ? '<span style="font-size:0.76rem; color:var(--text-muted);">En lote</span>'
+                  : `<span class="badge ${g.candadoOk ? 'badge-ok' : 'badge-warn'}">${g.candadoOk ? 'Margen OK' : 'Bajo Piso'}</span>`
+                }
+              </td>
+              <td><button class="btn btn-danger" onclick="eliminarItem(${it.originalIndex}, false)">×</button></td>
+            </tr>
+          `;
+        });
+      });
+
+      html += state.externos.map((ex, i) => `
+        <tr style="background: rgba(255,255,255,0.02);">
+          <td><strong>[EXTERNO]</strong> ${ex.concepto}</td>
+          <td>—</td>
+          <td>Tercero</td>
+          <td>—</td>
+          <td>${formatMoney(ex.total)} (Fee ${ex.comision}%)</td>
+          <td><span class="badge badge-ok">Pass-through</span></td>
+          <td><button class="btn btn-danger" onclick="eliminarItem(${i}, true)">×</button></td>
+        </tr>
+      `).join('');
+
+      tbody.innerHTML = html || '<tr><td colspan="7" style="text-align:center; color: var(--text-muted);">No hay módulos agregados aún.</td></tr>';
+
+      const kpiContainer = document.getElementById('kpis-cotizacion');
+      if (state.modoCotizacion === 'comparativa' && est.gruposEvaluados.length > 0) {
+        kpiContainer.innerHTML = est.gruposEvaluados.map((g, gIdx) => {
+          const tituloOp = g.nombreProyecto || `Opción ${gIdx + 1}`;
+          return `
+            <div class="kpi gold">
+              <span>${tituloOp} (Desc. ${Math.round(g.pctDescuento * 100)}%)</span>
+              <strong>${formatMoney(g.totalConExternosVar)}</strong>
+              <span style="margin-top:4px; font-size:0.68rem;">Neto: ${formatMoney(g.netoGrupo)} + Ret: ${formatMoney(g.impVar)}</span>
+              <button class="btn btn-approve" onclick="cerrarConVariante(${gIdx})">✓ Cerrar con esta Opción</button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        kpiContainer.innerHTML = `
+          <div class="kpi">
+            <span>Subtotal Bruto Servicios</span>
+            <strong>${formatMoney(est.sumBrutoServicios)}</strong>
+          </div>
+          <div class="kpi">
+            <span>Descuento Global (${Math.round(est.pctDescuentoGlobalOrden * 100)}%)</span>
+            <strong style="color: var(--green);">-${formatMoney(est.sumDescuentoGlobal)}</strong>
+          </div>
+          <div class="kpi">
+            <span>Costos Externos + Fee</span>
+            <strong>${formatMoney(est.sumExternos)}</strong>
+          </div>
+          <div class="kpi">
+            <span>Ajuste Retenciones (Gross-Up)</span>
+            <strong>${formatMoney(est.ajusteImpuestos)}</strong>
+          </div>
+          <div class="kpi gold">
+            <span>Total a Cobrar al Cliente</span>
+            <strong>${formatMoney(est.granTotal)}</strong>
+          </div>
+        `;
+      }
+    }
+
+    function renderizarProforma() {
+      const lang = document.getElementById('cli-idioma').value;
+      const cliente = document.getElementById('cli-nombre').value;
+      const empresa = document.getElementById('cli-empresa').value;
+      const logoPos = document.getElementById('brand-logo-pos').value;
+      const nombreMarca = state.marca.nombre || 'Cristian iBamen';
+      const logoSrc = state.marca.logoData;
+      const est = calcularEstructuraCotizacion();
+      const esEN = lang === 'en';
+      const codigoPropuesta = state.ultimaCotizacionId || obtenerProximoCodigo();
+
+      let brandHTML = '';
+      if (logoSrc && logoPos !== 'no') {
+        brandHTML += `<img src="${logoSrc}" alt="${nombreMarca}" class="proforma-logo">`;
+      }
+      if (logoPos !== 'solo' || !logoSrc) {
+        brandHTML += `<div>
+          <h3>${nombreMarca}</h3>
+          <p style="font-size:0.85rem; color:#555;">${esEN ? 'Audiovisual Producer & Photographer · NIT 1083008440-7' : 'Realizador Audiovisual & Fotógrafo · NIT 1083008440-7'}</p>
+        </div>`;
+      } else {
+        brandHTML += `<div>
+          <p style="font-size:0.85rem; color:#555;">${esEN ? 'Audiovisual Producer & Photographer · NIT 1083008440-7' : 'Realizador Audiovisual & Fotógrafo · NIT 1083008440-7'}</p>
+        </div>`;
+      }
+
+      let cuerpoProforma = '';
+
+      if (state.modoCotizacion === 'comparativa' && est.gruposEvaluados.length > 0) {
+        cuerpoProforma = est.gruposEvaluados.map((g, vIdx) => {
+          const tituloVar = g.nombreProyecto || (esEN ? `Option ${vIdx + 1}` : `Opción ${vIdx + 1}`);
+          const filasVar = g.items.map((it, idx) => `
+            <tr>
+              <td>${idx + 1}. ${CATALOGO[it.srv].nombre} — ${it.mod} (×${it.cant})</td>
+              <td style="text-align:right;">${formatMoney(it.bruto)}</td>
+            </tr>
+          `).join('') + state.externos.map((ex, idx) => `
+            <tr>
+              <td>${g.items.length + idx + 1}. ${ex.concepto}</td>
+              <td style="text-align:right;">${formatMoney(ex.total)}</td>
+            </tr>
+          `).join('');
+
+          return `
+            <div class="proforma-variant-box">
+              <div class="proforma-variant-title">
+                <span>${tituloVar} (${g.maxCant} ${esEN ? 'deliverables' : 'entregables'})</span>
+                <span>${formatMoney(g.totalConExternosVar)}</span>
+              </div>
+              <div class="table-wrap">
+                <table class="proforma-table">
+                  <thead><tr><th>${esEN ? 'Deliverable / Scope' : 'Entregable / Alcance'}</th><th style="text-align:right;">${esEN ? 'List Value' : 'Valor Lista'}</th></tr></thead>
+                  <tbody>${filasVar}</tbody>
+                </table>
+              </div>
+              <div class="proforma-totals" style="margin-top:12px;">
+                <div class="proforma-row"><span>${esEN ? 'Gross Subtotal:' : 'Subtotal Bruto:'}</span><span>${formatMoney(g.brutoGrupo)}</span></div>
+                ${g.pctDescuento > 0 ? `<div class="proforma-row discount"><span>${esEN ? `Option Volume Discount (${Math.round(g.pctDescuento * 100)}%):` : `Descuento por Volumen (${Math.round(g.pctDescuento * 100)}%):`}</span><span>-${formatMoney(g.ahorroGrupo)}</span></div>` : ''}
+                ${est.sumExternos > 0 ? `<div class="proforma-row"><span>${esEN ? 'External Costs:' : 'Costos Externos:'}</span><span>${formatMoney(est.sumExternos)}</span></div>` : ''}
+                <div class="proforma-row"><span>${esEN ? 'Tax Withholding Adjustment:' : 'Ajuste Retenciones:'}</span><span>${formatMoney(g.impVar)}</span></div>
+                <div class="proforma-row grand"><span>${esEN ? 'Total Option Investment:' : 'Inversión Total Opción:'}</span><span>${formatMoney(g.totalConExternosVar)}</span></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        let filas = '';
+        let contador = 1;
+
+        est.gruposEvaluados.forEach(g => {
+          if (g.esAgrupado) {
+            filas += `
+              <tr class="proforma-group-header">
+                <td>${esEN ? 'PACKAGE / BATCH:' : 'PAQUETE / LOTE:'} ${g.nombreProyecto} (${g.maxCant} ${esEN ? 'deliverables' : 'entregables'})</td>
+                <td style="text-align:right;">${formatMoney(g.brutoGrupo)}</td>
+              </tr>
+            `;
+            g.items.forEach(it => {
+              filas += `
+                <tr>
+                  <td style="padding-left: 22px;">${contador++}. ${CATALOGO[it.srv].nombre} — ${it.mod} (×${it.cant})</td>
+                  <td style="text-align:right; color:#666;">${formatMoney(it.bruto)}</td>
+                </tr>
+              `;
+            });
+          } else {
+            g.items.forEach(it => {
+              filas += `
+                <tr>
+                  <td>${contador++}. ${CATALOGO[it.srv].nombre} — ${it.mod} (×${it.cant})</td>
+                  <td style="text-align:right;">${formatMoney(it.bruto)}</td>
+                </tr>
+              `;
+            });
+          }
+        });
+
+        state.externos.forEach(ex => {
+          filas += `
+            <tr>
+              <td>${contador++}. ${ex.concepto}</td>
+              <td style="text-align:right;">${formatMoney(ex.total)}</td>
+            </tr>
+          `;
+        });
+
+        cuerpoProforma = `
+          <div class="table-wrap">
+            <table class="proforma-table">
+              <thead><tr><th>${esEN ? 'Deliverable / Module' : 'Entregable / Módulo'}</th><th style="text-align:right;">${esEN ? 'Investment' : 'Inversión'}</th></tr></thead>
+              <tbody>${filas || '<tr><td colspan="2">Sin ítems seleccionados</td></tr>'}</tbody>
+            </table>
+          </div>
+          <div class="proforma-totals">
+            <div class="proforma-row"><span>${esEN ? 'Services Gross Subtotal:' : 'Subtotal Bruto Servicios:'}</span><span>${formatMoney(est.sumBrutoServicios)}</span></div>
+            ${est.sumDescuentoGlobal > 0 ? `<div class="proforma-row discount"><span>${esEN ? `Global Volume Discount (${est.volumenTotalOrden} deliverables · ${Math.round(est.pctDescuentoGlobalOrden * 100)}%):` : `Descuento Global por Volumen (${est.volumenTotalOrden} entregables · ${Math.round(est.pctDescuentoGlobalOrden * 100)}%):`}</span><span>-${formatMoney(est.sumDescuentoGlobal)}</span></div>` : ''}
+            ${est.sumExternos > 0 ? `<div class="proforma-row"><span>${esEN ? 'Third-Party & Production Costs:' : 'Costos Externos y Alquileres:'}</span><span>${formatMoney(est.sumExternos)}</span></div>` : ''}
+            <div class="proforma-row"><span>${esEN ? 'Net Subtotal:' : 'Subtotal Neto:'}</span><span>${formatMoney(est.sumNetoServicios + est.sumExternos)}</span></div>
+            <div class="proforma-row"><span>${esEN ? 'Tax Withholding Adjustment:' : 'Ajuste Retenciones:'}</span><span>${formatMoney(est.ajusteImpuestos)}</span></div>
+            <div class="proforma-row grand"><span>${esEN ? 'Total Investment:' : 'Inversión Total:'}</span><span>${formatMoney(est.granTotal)}</span></div>
+          </div>
+        `;
+      }
+
+      document.getElementById('zona-proforma').innerHTML = `
+        <div class="proforma-header">
+          <div class="proforma-brand">
+            ${brandHTML}
+          </div>
+          <div style="text-align:right;">
+            <strong>${esEN ? 'COMMERCIAL PROPOSAL' : 'PROPUESTA COMERCIAL'}</strong>
+            <p style="font-size:0.85rem; color:#141412; font-family:'DM Mono', monospace;">${codigoPropuesta}</p>
+            <p style="font-size:0.82rem; color:#555;">${new Date().toLocaleDateString(esEN ? 'en-US' : 'es-CO')}</p>
+          </div>
+        </div>
+        <p style="margin-bottom:20px;"><strong>${esEN ? 'Prepared for:' : 'Preparado para:'}</strong> ${cliente} — ${empresa}</p>
+        ${cuerpoProforma}
+        <div style="margin-top:32px; font-size:0.82rem; color:#555; border-top:1px solid #ddd; padding-top:14px;">
+          <strong>${esEN ? 'Terms:' : 'Condiciones:'}</strong> ${esEN ? '50% advance to lock schedule, 50% upon delivery. Includes 2 rounds of revisions.' : '50% anticipo para bloqueo de agenda, 50% contra entrega. No responsable de IVA (Art. 437 E.T.). Incluye 2 rondas de ajustes.'}
+        </div>
+      `;
+    }
+
+    function obtenerClaseEstado(estado) {
+      const e = (estado || 'Pendiente').toLowerCase();
+      if (e === 'aprobado') return 'st-aprobado';
+      if (e === 'enviada') return 'st-enviada';
+      if (e.includes('negociaci')) return 'st-negociacion';
+      if (e === 'recotizado') return 'st-recotizado';
+      if (e === 'rechazado') return 'st-rechazado';
+      return 'st-pendiente';
+    }
+
+    async function cambiarEstadoCotizacion(idCotizacion, nuevoEstado, selectEl) {
+      const idx = state.historialCotizaciones.findIndex(c => c.id === idCotizacion);
+      if (idx === -1) return;
+
+      state.historialCotizaciones[idx].estado = nuevoEstado;
+      save();
+
+      if (selectEl) {
+        selectEl.className = `status-select ${obtenerClaseEstado(nuevoEstado)}`;
+      }
+      renderizarHistorial();
+
+      const msgEl = document.getElementById('hist-sync-msg');
+      if (!state.sheetsUrl) {
+        if (msgEl) msgEl.textContent = `✓ Estado actualizado localmente (${nuevoEstado})`;
+        return;
+      }
+
+      if (msgEl) {
+        msgEl.style.color = 'var(--accent2)';
+        msgEl.textContent = `Sincronizando ${idCotizacion} → ${nuevoEstado}...`;
+      }
+
+      try {
+        await fetch(state.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tipo: 'ACTUALIZAR_ESTADO',
+            datos: {
+              idCotizacion: idCotizacion,
+              nuevoEstado: nuevoEstado
+            }
+          })
+        });
+        if (msgEl) {
+          msgEl.style.color = 'var(--green)';
+          msgEl.textContent = `✓ ${idCotizacion} actualizado a "${nuevoEstado}" en Sheets`;
+        }
+      } catch (err) {
+        if (msgEl) {
+          msgEl.style.color = 'var(--warn)';
+          msgEl.textContent = 'Guardado localmente (revisa conexión con Sheets)';
+        }
+      }
+    }
+
+    function renderizarHistorial() {
+      const tbody = document.getElementById('tabla-historial');
+      const filtroTexto = (document.getElementById('hist-buscar')?.value || '').toLowerCase().trim();
+      const filtroEstado = document.getElementById('hist-filtro-estado')?.value || 'TODOS';
+
+      let totalMonto = 0;
+      let totalAprobado = 0;
+
+      const filtradas = state.historialCotizaciones.filter(c => {
+        const coincideTexto = !filtroTexto ||
+          (c.id || '').toLowerCase().includes(filtroTexto) ||
+          (c.cliente || '').toLowerCase().includes(filtroTexto) ||
+          (c.empresa || '').toLowerCase().includes(filtroTexto);
+        const coincideEstado = filtroEstado === 'TODOS' || (c.estado || 'Pendiente').toLowerCase() === filtroEstado.toLowerCase();
+        return coincideTexto && coincideEstado;
+      });
+
+      state.historialCotizaciones.forEach(c => {
+        const valCOP = c.moneda === 'USD' ? (Number(c.total) || 0) * state.trm : (Number(c.total) || 0);
+        totalMonto += valCOP;
+        if ((c.estado || '').toLowerCase() === 'aprobado') {
+          totalAprobado += valCOP;
+        }
+      });
+
+      document.getElementById('hist-kpi-count').textContent = state.historialCotizaciones.length;
+      document.getElementById('hist-kpi-total').textContent = formatMoney(totalMonto);
+      document.getElementById('hist-kpi-aprobado').textContent = formatMoney(totalAprobado);
+
+      if (filtradas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay cotizaciones registradas o que coincidan con el filtro.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtradas.slice().reverse().map(c => {
+        const estadoActual = c.estado || 'Pendiente';
+        const claseSelect = obtenerClaseEstado(estadoActual);
+        const opciones = ESTADOS_CRM.includes(estadoActual) ? ESTADOS_CRM : [estadoActual, ...ESTADOS_CRM];
+
+        const opcionesHTML = opciones.map(estOpt =>
+          `<option value="${estOpt}" ${estOpt.toLowerCase() === estadoActual.toLowerCase() ? 'selected' : ''}>${estOpt}</option>`
+        ).join('');
+
+        const subFmt = c.moneda === 'USD'
+          ? `$${Number(c.subtotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD`
+          : `$${Math.round(Number(c.subtotal || 0)).toLocaleString('es-CO')} COP`;
+        const totFmt = c.moneda === 'USD'
+          ? `$${Number(c.total || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD`
+          : `$${Math.round(Number(c.total || 0)).toLocaleString('es-CO')} COP`;
+
+        return `
+          <tr>
+            <td style="font-family:'DM Mono', monospace; color:var(--accent2);"><strong>${c.id}</strong></td>
+            <td style="font-size:0.82rem; color:var(--text-muted);">${c.fecha || '—'}</td>
+            <td><strong>${c.cliente || 'Sin nombre'}</strong><br><span style="font-size:0.8rem; color:var(--text-muted);">${c.empresa || ''}</span></td>
+            <td>${subFmt}</td>
+            <td><strong>${totFmt}</strong></td>
+            <td>
+              <select class="status-select ${claseSelect}" onchange="cambiarEstadoCotizacion('${c.id}', this.value, this)">
+                ${opcionesHTML}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function recalcularFinanzas() {
+      state.finanzas.user = parseFloat(document.getElementById('fin-user').value) || 0;
+      state.finanzas.wife = parseFloat(document.getElementById('fin-wife').value) || 0;
+      state.finanzas.hogar = parseFloat(document.getElementById('fin-hogar').value) || 0;
+      state.finanzas.meta = parseFloat(document.getElementById('fin-meta').value) || 0;
+      state.finanzas.subs = parseFloat(document.getElementById('fin-subs').value) || 0;
+      state.finanzas.horas = parseFloat(document.getElementById('fin-horas').value) || 120;
+      state.finanzas.margen = parseFloat(document.getElementById('fin-margen').value) || 0;
+
+      const { tarifaComercial } = obtenerTarifas();
+      state.itemsCotizacion.forEach(it => {
+        it.bruto = it.horasTotal * tarifaComercial;
+      });
+
+      save();
+      renderizarCotizacion();
+    }
+
+    function guardarTributario() {
+      state.tributario.perfil = document.getElementById('trib-perfil').value;
+      state.tributario.rf = parseFloat(document.getElementById('trib-rf').value) || 0;
+      state.tributario.ica = parseFloat(document.getElementById('trib-ica').value) || 0;
+      state.tributario.uvt = parseFloat(document.getElementById('trib-uvt').value) || 52374;
+      state.tributario.grossup = document.getElementById('trib-grossup').value === 'true';
+      save();
+      renderizarCotizacion();
+    }
+
+    function actualizarBadgeSheets() {
+      const badge = document.getElementById('badge-cloud');
+      if (state.sheetsUrl) {
+        badge.textContent = '☁ Sheets: Conectado';
+        badge.style.color = 'var(--green)';
+        badge.style.borderColor = 'var(--green)';
+      } else {
+        badge.textContent = '☁ Sheets: Sin vincular';
+        badge.style.color = 'var(--text-muted)';
+      }
+    }
+
+    function guardarUrlSheets() {
+      const url = document.getElementById('sheets-url').value.trim();
+      state.sheetsUrl = url;
+      save();
+      actualizarBadgeSheets();
+      document.getElementById('sheets-log').textContent = url ? 'URL vinculada. Sincronizando datos...' : 'URL eliminada.';
+      if (url) sincronizarDesdeSheets();
+    }
+
+    async function sincronizarDesdeSheets() {
+      if (!state.sheetsUrl) return;
+      const log = document.getElementById('sheets-log');
+      log.textContent = 'Consultando Google Sheets...';
+      try {
+        const res = await fetch(`${state.sheetsUrl}?accion=leerTodo`);
+        const data = await res.json();
+        if (data.status === 'ok') {
+          if (Array.isArray(data.tiemposReales)) {
+            const nuevoAprendizaje = {};
+            data.tiemposReales.forEach(fila => {
+              const [, srv, mod, comp, est, real] = fila;
+              if (!srv || !mod) return;
+              const key = `${srv} · ${mod} (${comp})`;
+              if (!nuevoAprendizaje[key]) nuevoAprendizaje[key] = { muestras: 0, sumEst: 0, sumReal: 0 };
+              nuevoAprendizaje[key].muestras += 1;
+              nuevoAprendizaje[key].sumEst += Number(est) || 0;
+              nuevoAprendizaje[key].sumReal += Number(real) || 0;
+            });
+            state.aprendizaje = nuevoAprendizaje;
+          }
+
+          if (Array.isArray(data.historialCotizaciones)) {
+            const histParseado = data.historialCotizaciones.map(fila => {
+              const fechaRaw = fila[0] ? String(fila[0]).slice(0, 10) : '';
+              return {
+                fecha: fechaRaw,
+                id: fila[1] || '',
+                cliente: fila[2] || '',
+                empresa: fila[3] || '',
+                moneda: fila[4] || 'COP',
+                subtotal: Number(fila[6]) || 0,
+                total: Number(fila[9]) || 0,
+                estado: fila[10] || 'Pendiente'
+              };
+            }).filter(item => item.id);
+
+            state.historialCotizaciones = histParseado;
+            if (histParseado.length >= state.consecutivo) {
+              state.consecutivo = histParseado.length + 1;
+            }
+          }
+
+          save();
+          actualizarEtiquetaCodigo();
+          renderizarAprendizaje();
+          renderizarHistorial();
+          log.textContent = `✓ Sincronizado: ${data.tiemposReales?.length || 0} muestras de tiempo y ${state.historialCotizaciones.length} cotizaciones leídas desde Sheets.`;
+        }
+      } catch (err) {
+        log.textContent = 'Error leyendo Google Sheets. Verifica que la implementación tenga acceso para "Cualquier persona".';
+      }
+    }
+
+    async function guardarCotizacionEnSheets() {
+      if (state.itemsCotizacion.length === 0) {
+        alert('Agrega al menos un servicio antes de guardar la cotización.');
+        return;
+      }
+      const est = calcularEstructuraCotizacion();
+      const idCot = state.ultimaCotizacionId || obtenerProximoCodigo();
+      const clienteNom = document.getElementById('cot-cli-nombre').value.trim() || 'Cliente Comercial';
+      const empresaNom = document.getElementById('cot-cli-empresa').value.trim() || 'Marca S.A.S.';
+      const monedaSel = document.getElementById('sel-moneda').value;
+
+      const itemsParaSheets = [];
+      est.gruposEvaluados.forEach(g => {
+        g.items.forEach(it => {
+          itemsParaSheets.push({
+            srv: it.srv,
+            mod: it.proyecto ? `${it.mod} [${it.proyecto}]` : it.mod,
+            comp: it.comp,
+            cant: it.cant,
+            horasTotal: it.horasTotal,
+            desc: g.pctDescuento,
+            neto: Math.round(it.bruto * (1 - g.pctDescuento))
+          });
+        });
+      });
+
+      const subGuardar = monedaSel === 'USD' ? Number((est.sumNetoServicios / state.trm).toFixed(2)) : Math.round(est.sumNetoServicios);
+      const totGuardar = monedaSel === 'USD' ? Number((est.granTotal / state.trm).toFixed(2)) : Math.round(est.granTotal);
+
+      const registroLocal = {
+        fecha: new Date().toISOString().slice(0, 10),
+        id: idCot,
+        cliente: clienteNom,
+        empresa: empresaNom,
+        moneda: monedaSel,
+        subtotal: subGuardar,
+        total: totGuardar,
+        estado: 'Enviada'
+      };
+
+      const idxExist = state.historialCotizaciones.findIndex(c => c.id === idCot);
+      if (idxExist !== -1) {
+        state.historialCotizaciones[idxExist] = registroLocal;
+      } else {
+        state.historialCotizaciones.push(registroLocal);
+        state.consecutivo += 1;
+      }
+      state.ultimaCotizacionId = idCot;
+      save();
+      actualizarEtiquetaCodigo();
+      renderizarHistorial();
+
+      if (!state.sheetsUrl) {
+        alert('Cotización guardada localmente (' + idCot + ').');
+        return;
+      }
+
+      try {
+        await fetch(state.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tipo: 'GUARDAR_COTIZACION',
+            datos: {
+              idCotizacion: idCot,
+              cliente: clienteNom,
+              empresa: empresaNom,
+              moneda: monedaSel,
+              trm: state.trm,
+              subtotalServicios: Math.round(est.sumNetoServicios),
+              totalExternos: Math.round(est.sumExternos),
+              ajusteImpuestos: Math.round(est.ajusteImpuestos),
+              granTotal: Math.round(est.granTotal),
+              estado: 'Enviada',
+              items: itemsParaSheets
+            }
+          })
+        });
+        alert(`✓ Cotización ${idCot} guardada en Google Sheets como "Enviada".\nCuando el cliente elija un paquete, usa el botón "✓ Cerrar con esta Opción".`);
+      } catch (e) {
+        alert('No se pudo conectar con Google Sheets.');
+      }
+    }
+
+    async function registrarTiempoReal() {
+      const srv = document.getElementById('apr-servicio').value;
+      const mod = document.getElementById('apr-modulo').value;
+      const comp = document.getElementById('apr-comp').value;
+      const est = parseFloat(document.getElementById('apr-est').value) || 60;
+      const real = parseFloat(document.getElementById('apr-real').value) || 60;
+      const key = `${srv} · ${mod} (${comp})`;
+
+      if (!state.aprendizaje[key]) state.aprendizaje[key] = { muestras: 0, sumEst: 0, sumReal: 0 };
+      state.aprendizaje[key].muestras += 1;
+      state.aprendizaje[key].sumEst += est;
+      state.aprendizaje[key].sumReal += real;
+      save();
+      renderizarAprendizaje();
+
+      if (state.sheetsUrl) {
+        try {
+          await fetch(state.sheetsUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tipo: 'GUARDAR_TIEMPO_REAL',
+              datos: { srv, mod, comp, est, real }
+            })
+          });
+        } catch (e) {
+          console.warn('Guardado solo localmente');
+        }
+      }
+    }
+
+    function renderizarAprendizaje() {
+      const tbody = document.getElementById('tabla-aprendizaje');
+      const rows = Object.entries(state.aprendizaje).map(([k, v]) => {
+        const promEst = Math.round(v.sumEst / v.muestras);
+        const promReal = Math.round(v.sumReal / v.muestras);
+        const desv = Math.round(((promReal - promEst) / promEst) * 100);
+        return `<tr><td>${k}</td><td>${v.muestras}</td><td>${promEst} min</td><td>${promReal} min</td><td><span class="badge ${Math.abs(desv) >= 15 ? 'badge-warn' : 'badge-ok'}">${desv > 0 ? '+' : ''}${desv}%</span></td></tr>`;
+      }).join('');
+      tbody.innerHTML = rows || '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Sin registros de tiempos reales todavía.</td></tr>';
+    }
+
+    function exportarJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `cotizador_ibamen_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    window.onload = async () => {
+      document.getElementById('cot-cli-nombre').value = state.clienteActual.nombre || 'Cliente Comercial';
+      document.getElementById('cot-cli-empresa').value = state.clienteActual.empresa || 'Marca S.A.S.';
+      document.getElementById('cli-nombre').value = state.clienteActual.nombre || 'Cliente Comercial';
+      document.getElementById('cli-empresa').value = state.clienteActual.empresa || 'Marca S.A.S.';
+
+      document.getElementById('cot-modo').value = state.modoCotizacion || 'unificada';
+      document.getElementById('cot-desc-override').value = state.descOverride || 'auto';
+
+      document.getElementById('brand-nombre').value = state.marca.nombre || 'Cristian iBamen';
+      if (state.marca.logoData && state.marca.logoData.startsWith('http')) {
+        document.getElementById('brand-logo-url').value = state.marca.logoData;
+      }
+
+      document.getElementById('fin-user').value = state.finanzas.user;
+      document.getElementById('fin-wife').value = state.finanzas.wife;
+      document.getElementById('fin-hogar').value = state.finanzas.hogar;
+      document.getElementById('fin-meta').value = state.finanzas.meta;
+      document.getElementById('fin-subs').value = state.finanzas.subs;
+      document.getElementById('fin-horas').value = state.finanzas.horas;
+      document.getElementById('fin-margen').value = state.finanzas.margen ?? 20;
+
+      document.getElementById('trib-perfil').value = state.tributario.perfil || 'prod_4';
+      document.getElementById('trib-rf').value = state.tributario.rf;
+      document.getElementById('trib-ica').value = state.tributario.ica;
+      document.getElementById('trib-uvt').value = state.tributario.uvt;
+      document.getElementById('trib-grossup').value = String(state.tributario.grossup);
+
+      document.getElementById('sheets-url').value = state.sheetsUrl || DEFAULT_SHEETS_URL;
+      actualizarBadgeSheets();
+
+      document.getElementById('tabla-equipos').innerHTML = state.equipos.map(eq => {
+        const dep = ((eq.valor * (1 - eq.residual)) / eq.vida) * eq.uso;
+        return `<tr><td>${eq.nombre}</td><td>${formatMoney(eq.valor)}</td><td>${eq.vida} meses</td><td>${eq.uso * 100}%</td><td>${formatMoney(dep)}</td></tr>`;
+      }).join('');
+
+      cargarSelectsCatalogo();
+      actualizarDatalistProyectos();
+      await cargarTRM();
+      obtenerTarifas();
+      renderizarCotizacion();
+      renderizarAprendizaje();
+      renderizarHistorial();
+      if (state.sheetsUrl) sincronizarDesdeSheets();
+
+      document.getElementById('sel-moneda').addEventListener('change', () => {
+        obtenerTarifas();
+        renderizarCotizacion();
+        renderizarProforma();
+        renderizarHistorial();
+      });
+    };
+  </script>
+</body>
+</html>
