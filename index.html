@@ -59,6 +59,7 @@
     .btn:hover { background: var(--accent2); }
     .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-ghost:hover { border-color: var(--accent); color: var(--accent2); }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; }
     .btn-danger { background: rgba(192, 80, 80, 0.15); border: 1px solid var(--red); color: #e88a8a; padding: 6px 10px; font-size: 0.78rem; }
     .btn-approve { background: rgba(90, 158, 122, 0.22); border: 1px solid var(--green); color: #8be0b2; padding: 8px 12px; font-size: 0.78rem; width: 100%; margin-top: 10px; }
     .btn-approve:hover { background: var(--green); color: #0a0a08; }
@@ -71,7 +72,7 @@
     .kpi.gold strong { color: var(--accent2); }
 
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 680px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 720px; }
     th { text-align: left; font-family: 'DM Mono', monospace; font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; padding: 10px; border-bottom: 1px solid var(--border); }
     td { padding: 10px; border-bottom: 1px solid var(--surface3); }
     tr.project-group-row td { background: rgba(201, 168, 76, 0.07); border-top: 1px solid rgba(201, 168, 76, 0.35); border-bottom: 1px solid rgba(201, 168, 76, 0.35); font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent2); }
@@ -79,17 +80,15 @@
     .badge { font-family: 'DM Mono', monospace; font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; display: inline-block; }
     .badge-ok { background: rgba(90, 158, 122, 0.15); color: var(--green); border: 1px solid rgba(90, 158, 122, 0.4); }
     .badge-warn { background: rgba(212, 148, 58, 0.15); color: var(--warn); border: 1px solid rgba(212, 148, 58, 0.4); }
-    .badge-info { background: rgba(201, 168, 76, 0.15); color: var(--accent2); border: 1px solid rgba(201, 168, 76, 0.4); }
     .sync-status { font-family: 'DM Mono', monospace; font-size: 0.78rem; padding: 6px 10px; border-radius: 5px; background: var(--surface2); border: 1px solid var(--border); }
 
-    /* SELECTORES DE ESTADO EN HISTORIAL */
     .status-select {
       padding: 6px 10px;
       font-size: 0.78rem;
       border-radius: 5px;
       font-weight: 500;
       cursor: pointer;
-      min-width: 145px;
+      min-width: 140px;
     }
     .status-select.st-pendiente { background: rgba(201, 168, 76, 0.14); color: var(--accent2); border-color: rgba(201, 168, 76, 0.45); }
     .status-select.st-enviada { background: rgba(90, 142, 201, 0.14); color: #8ab8e8; border-color: rgba(90, 142, 201, 0.45); }
@@ -102,7 +101,6 @@
     .card-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
     .card-actions-flex { display: flex; gap: 10px; flex-wrap: wrap; }
 
-    /* ESTILOS PROFORMA IMPRIMIBLE / PDF */
     .proforma-box { background: #ffffff; color: #141412; padding: 40px; border-radius: 6px; font-family: 'DM Sans', sans-serif; width: 100%; overflow-x: auto; }
     .proforma-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #141412; padding-bottom: 20px; margin-bottom: 24px; gap: 20px; flex-wrap: wrap; }
     .proforma-brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -119,21 +117,9 @@
     .proforma-row.discount { color: #2b7a52; font-weight: 500; }
     .proforma-row.grand { border-top: 2px solid #141412; margin-top: 8px; padding-top: 10px; font-weight: 700; font-size: 1.15rem; }
 
-    /* MEDIA QUERIES RESPONSIVE (TABLET Y MÓVIL) */
     @media (max-width: 960px) {
-      .form-grid-modulos,
-      .form-grid-externos,
-      .form-grid-aprendizaje,
-      .form-grid-sheets {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .form-grid-modulos .btn,
-      .form-grid-externos .btn,
-      .form-grid-aprendizaje .btn,
-      .form-grid-sheets .btn {
-        grid-column: 1 / -1;
-        width: 100%;
-      }
+      .form-grid-modulos, .form-grid-externos, .form-grid-aprendizaje, .form-grid-sheets { grid-template-columns: repeat(2, 1fr); }
+      .form-grid-modulos .btn, .form-grid-externos .btn, .form-grid-aprendizaje .btn, .form-grid-sheets .btn { grid-column: 1 / -1; width: 100%; }
     }
 
     @media (max-width: 640px) {
@@ -142,21 +128,9 @@
       .card { padding: 16px; }
       .header-actions { width: 100%; justify-content: space-between; }
       .header-actions select { flex: 1; }
-      .nav-tabs {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 6px;
-        margin-bottom: 18px;
-      }
+      .nav-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; margin-bottom: 18px; }
       .tab-btn { flex: 0 0 auto; padding: 9px 13px; font-size: 0.78rem; }
-      .form-grid-modulos,
-      .form-grid-externos,
-      .form-grid-aprendizaje,
-      .form-grid-sheets,
-      .grid {
-        grid-template-columns: 1fr;
-      }
+      .form-grid-modulos, .form-grid-externos, .form-grid-aprendizaje, .form-grid-sheets, .grid { grid-template-columns: 1fr; }
       .mode-bar { flex-direction: column; align-items: stretch; }
       .mode-bar .field { min-width: 100% !important; }
       .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -168,9 +142,7 @@
       .card-actions-flex .btn { flex: 1; text-align: center; }
     }
 
-    @media (max-width: 400px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 400px) { .kpi-grid { grid-template-columns: 1fr; } }
 
     @page { margin: 12mm; }
     @media print {
@@ -202,13 +174,13 @@
     </header>
 
     <nav class="nav-tabs">
-      <button class="tab-btn active" onclick="abrirTab('tab-cotizador', this)">1. Cotizador Modular</button>
-      <button class="tab-btn" onclick="abrirTab('tab-proforma', this)">2. Proforma & PDF</button>
-      <button class="tab-btn" onclick="abrirTab('tab-historial', this)">3. Historial Cotizaciones</button>
-      <button class="tab-btn" onclick="abrirTab('tab-finanzas', this)">4. Finanzas & Equipos</button>
-      <button class="tab-btn" onclick="abrirTab('tab-tributario', this)">5. Tributario (RUT)</button>
-      <button class="tab-btn" onclick="abrirTab('tab-aprendizaje', this)">6. Calibración Real</button>
-      <button class="tab-btn" onclick="abrirTab('tab-sheets', this)">7. Conexión Sheets</button>
+      <button class="tab-btn active" id="nav-tab-cotizador" onclick="abrirTab('tab-cotizador', this)">1. Cotizador Modular</button>
+      <button class="tab-btn" id="nav-tab-proforma" onclick="abrirTab('tab-proforma', this)">2. Proforma & PDF</button>
+      <button class="tab-btn" id="nav-tab-historial" onclick="abrirTab('tab-historial', this)">3. Historial Cotizaciones</button>
+      <button class="tab-btn" id="nav-tab-finanzas" onclick="abrirTab('tab-finanzas', this)">4. Finanzas & Equipos</button>
+      <button class="tab-btn" id="nav-tab-tributario" onclick="abrirTab('tab-tributario', this)">5. Tributario (RUT)</button>
+      <button class="tab-btn" id="nav-tab-aprendizaje" onclick="abrirTab('tab-aprendizaje', this)">6. Calibración Real</button>
+      <button class="tab-btn" id="nav-tab-sheets" onclick="abrirTab('tab-sheets', this)">7. Conexión Sheets</button>
     </nav>
 
     <!-- TAB 1: COTIZADOR MODULAR -->
@@ -302,7 +274,7 @@
           </div>
           <div class="card-actions-flex">
             <button class="btn" onclick="guardarCotizacionEnSheets()">☁ Guardar en Google Sheets</button>
-            <button class="btn btn-danger" onclick="limpiarCotizacion()">Vaciar</button>
+            <button class="btn btn-ghost" onclick="limpiarCotizacion()">Nueva / Limpiar Mesa</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -381,7 +353,7 @@
         <div class="card-header-flex">
           <div>
             <h2>Historial y Control de Estados CRM</h2>
-            <p class="desc" style="margin-bottom: 0;">Cambia el estado directamente en la lista desplegable; se actualizará al instante en el dashboard de tu Google Sheets.</p>
+            <p class="desc" style="margin-bottom: 0;">Usa <strong>📂 Cargar</strong> para reabrir cualquier propuesta en el cotizador y cerrarla con el paquete ganador.</p>
           </div>
           <div class="card-actions-flex" style="align-items: center;">
             <span id="hist-sync-msg" style="font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--green);"></span>
@@ -432,7 +404,8 @@
                 <th>Cliente / Empresa</th>
                 <th>Subtotal Servicios</th>
                 <th>Total Final</th>
-                <th>Estado CRM (Editable)</th>
+                <th>Estado CRM</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody id="tabla-historial"></tbody>
@@ -637,7 +610,7 @@
       }
     };
 
-    const STORAGE_KEY = 'calculadora_ibamen_db_v7';
+    const STORAGE_KEY = 'calculadora_ibamen_db_v8';
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
       marca: { nombre: 'Cristian iBamen', logoData: '' },
       clienteActual: { nombre: 'Cliente Comercial', empresa: 'Marca S.A.S.' },
@@ -657,9 +630,9 @@
       itemsCotizacion: [],
       externos: [],
       historialCotizaciones: [],
+      borradoresGuardados: {},
       ultimaCotizacionId: '',
       aprendizaje: {},
-      consecutivo: 1,
       sheetsUrl: DEFAULT_SHEETS_URL,
       trm: 4250
     };
@@ -668,6 +641,7 @@
     if (!state.marca) state.marca = { nombre: 'Cristian iBamen', logoData: '' };
     if (!state.clienteActual) state.clienteActual = { nombre: 'Cliente Comercial', empresa: 'Marca S.A.S.' };
     if (!Array.isArray(state.historialCotizaciones)) state.historialCotizaciones = [];
+    if (!state.borradoresGuardados) state.borradoresGuardados = {};
     if (state.finanzas.margen === undefined) state.finanzas.margen = 20;
     if (!state.modoCotizacion) state.modoCotizacion = 'unificada';
     if (!state.descOverride) state.descOverride = 'auto';
@@ -690,17 +664,30 @@
       renderizarProforma();
     }
 
+    // Calcula el siguiente consecutivo basándose únicamente en el máximo existente en el historial
+    function obtenerSiguienteConsecutivoNumerico() {
+      let maxNum = 0;
+      state.historialCotizaciones.forEach(c => {
+        const match = String(c.id || '').match(/(\d+)$/);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      return maxNum + 1;
+    }
+
     function obtenerProximoCodigo() {
       const primerSrv = state.itemsCotizacion.length > 0 ? state.itemsCotizacion[0].srv : 'SERV';
-      const maxNum = Math.max(state.consecutivo, state.historialCotizaciones.length + 1);
-      return `IBAMEN-${new Date().getFullYear()}-${primerSrv}-${String(maxNum).padStart(3, '0')}`;
+      const sig = obtenerSiguienteConsecutivoNumerico();
+      return `IBAMEN-${new Date().getFullYear()}-${primerSrv}-${String(sig).padStart(3, '0')}`;
     }
 
     function actualizarEtiquetaCodigo() {
       const el = document.getElementById('lbl-codigo-activo');
       if (!el) return;
       if (state.ultimaCotizacionId) {
-        el.textContent = `Cotización activa en edición: ${state.ultimaCotizacionId} (puedes cerrar una opción abajo)`;
+        el.textContent = `Editando cotización existente: ${state.ultimaCotizacionId}`;
       } else {
         el.textContent = `Próximo código a emitir: ${obtenerProximoCodigo()}`;
       }
@@ -791,7 +778,7 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       if (id === 'tab-proforma') renderizarProforma();
       if (id === 'tab-historial') renderizarHistorial();
     }
@@ -874,6 +861,78 @@
       save();
       actualizarDatalistProyectos();
       renderizarCotizacion();
+    }
+
+    function cargarCotizacionDesdeHistorial(idCot) {
+      const reg = state.historialCotizaciones.find(c => c.id === idCot);
+      const borrador = state.borradoresGuardados[idCot];
+
+      if (!reg && !borrador) {
+        alert('No se encontraron los detalles de esa cotización.');
+        return;
+      }
+
+      if (borrador) {
+        state.clienteActual = { ...borrador.clienteActual };
+        state.modoCotizacion = borrador.modoCotizacion || 'unificada';
+        state.descOverride = borrador.descOverride || 'auto';
+        state.itemsCotizacion = JSON.parse(JSON.stringify(borrador.itemsCotizacion || []));
+        state.externos = JSON.parse(JSON.stringify(borrador.externos || []));
+      } else if (reg) {
+        state.clienteActual = { nombre: reg.cliente, empresa: reg.empresa };
+        state.itemsCotizacion = [];
+        state.externos = [];
+      }
+
+      state.ultimaCotizacionId = idCot;
+      save();
+
+      document.getElementById('cot-cli-nombre').value = state.clienteActual.nombre || '';
+      document.getElementById('cot-cli-empresa').value = state.clienteActual.empresa || '';
+      document.getElementById('cli-nombre').value = state.clienteActual.nombre || '';
+      document.getElementById('cli-empresa').value = state.clienteActual.empresa || '';
+      document.getElementById('cot-modo').value = state.modoCotizacion;
+      document.getElementById('cot-desc-override').value = state.descOverride;
+
+      actualizarDatalistProyectos();
+      renderizarCotizacion();
+      renderizarProforma();
+      abrirTab('tab-cotizador', document.getElementById('nav-tab-cotizador'));
+    }
+
+    async function eliminarCotizacionHistorial(idCot) {
+      const ok = confirm(`¿Seguro que deseas eliminar permanentemente la cotización "${idCot}"?\n\nSe borrará de tu historial y de Google Sheets, liberando su consecutivo.`);
+      if (!ok) return;
+
+      state.historialCotizaciones = state.historialCotizaciones.filter(c => c.id !== idCot);
+      delete state.borradoresGuardados[idCot];
+      if (state.ultimaCotizacionId === idCot) {
+        state.ultimaCotizacionId = '';
+      }
+      save();
+      actualizarEtiquetaCodigo();
+      renderizarHistorial();
+
+      if (state.sheetsUrl) {
+        try {
+          await fetch(state.sheetsUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tipo: 'ELIMINAR_COTIZACION',
+              datos: { idCotizacion: idCot }
+            })
+          });
+          const msgEl = document.getElementById('hist-sync-msg');
+          if (msgEl) {
+            msgEl.style.color = 'var(--green)';
+            msgEl.textContent = `✓ ${idCot} eliminada de Sheets. Consecutivo actualizado.`;
+          }
+        } catch (e) {
+          console.warn('Error eliminando en Sheets');
+        }
+      }
     }
 
     function aplicarPerfilTributario() {
@@ -1012,13 +1071,11 @@
       );
       if (!confirmar) return;
 
-      // Filtrar ítems dejando solo los del paquete elegido
       const indicesGanadores = new Set(grupoGanador.items.map(it => it.originalIndex));
       state.itemsCotizacion = state.itemsCotizacion.filter((_, idx) => indicesGanadores.has(idx));
       state.modoCotizacion = 'unificada';
       document.getElementById('cot-modo').value = 'unificada';
 
-      // Etiquetar cliente con la opción elegida (sin duplicar si ya tiene etiqueta)
       const baseCliente = (document.getElementById('cot-cli-nombre').value.trim() || 'Cliente Comercial')
         .replace(/\s*\[Opción:.*?\]/g, '');
       const clienteConOpcion = `${baseCliente} [Opción: ${nombreOpcion}]`;
@@ -1029,10 +1086,7 @@
       const empresaNom = document.getElementById('cot-cli-empresa').value.trim() || 'Marca S.A.S.';
       const monedaSel = document.getElementById('sel-moneda').value;
 
-      // Recalcular estructura final solo con el paquete ganador
       const estFinal = calcularEstructuraCotizacion();
-
-      // Determinar el código de cotización a actualizar (el activo o uno nuevo)
       const idCot = state.ultimaCotizacionId || obtenerProximoCodigo();
 
       const itemsParaSheets = [];
@@ -1072,8 +1126,15 @@
           total: totFinal,
           estado: 'Aprobado'
         });
-        state.consecutivo += 1;
       }
+
+      state.borradoresGuardados[idCot] = {
+        clienteActual: { ...state.clienteActual },
+        modoCotizacion: 'unificada',
+        descOverride: state.descOverride,
+        itemsCotizacion: JSON.parse(JSON.stringify(state.itemsCotizacion)),
+        externos: JSON.parse(JSON.stringify(state.externos))
+      };
 
       state.ultimaCotizacionId = idCot;
       save();
@@ -1454,7 +1515,7 @@
       document.getElementById('hist-kpi-aprobado').textContent = formatMoney(totalAprobado);
 
       if (filtradas.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay cotizaciones registradas o que coincidan con el filtro.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: var(--text-muted);">No hay cotizaciones registradas o que coincidan con el filtro.</td></tr>';
         return;
       }
 
@@ -1485,6 +1546,10 @@
               <select class="status-select ${claseSelect}" onchange="cambiarEstadoCotizacion('${c.id}', this.value, this)">
                 ${opcionesHTML}
               </select>
+            </td>
+            <td style="white-space: nowrap;">
+              <button class="btn btn-ghost btn-sm" onclick="cargarCotizacionDesdeHistorial('${c.id}')" title="Reabrir en el cotizador">📂 Cargar</button>
+              <button class="btn btn-danger" onclick="eliminarCotizacionHistorial('${c.id}')" title="Eliminar cotización">🗑</button>
             </td>
           </tr>
         `;
@@ -1578,8 +1643,51 @@
             }).filter(item => item.id);
 
             state.historialCotizaciones = histParseado;
-            if (histParseado.length >= state.consecutivo) {
-              state.consecutivo = histParseado.length + 1;
+
+            // Reconstruir borradores desde Detalle_Cotizaciones si no existen en localStorage
+            if (Array.isArray(data.detalleCotizaciones)) {
+              const { tarifaComercial } = obtenerTarifas();
+              const porCodigo = {};
+
+              data.detalleCotizaciones.forEach(filaDet => {
+                const [cod, , srv, modRaw, comp, cant, horasTot] = filaDet;
+                if (!cod || !srv || !modRaw) return;
+                if (!porCodigo[cod]) porCodigo[cod] = [];
+
+                let modLimpio = String(modRaw);
+                let proyecto = '';
+                const matchProy = modLimpio.match(/^(.*?)\s*\[(.*?)\]$/);
+                if (matchProy) {
+                  modLimpio = matchProy[1].trim();
+                  proyecto = matchProy[2].trim();
+                }
+
+                const hTot = Number(horasTot) || 1;
+                porCodigo[cod].push({
+                  srv: String(srv).trim(),
+                  mod: modLimpio,
+                  proyecto,
+                  comp: String(comp || 'media').trim(),
+                  cant: Number(cant) || 1,
+                  meses: 0,
+                  horasTotal: hTot,
+                  bruto: hTot * tarifaComercial
+                });
+              });
+
+              histParseado.forEach(reg => {
+                if (!state.borradoresGuardados[reg.id] && porCodigo[reg.id]) {
+                  const itemsRec = porCodigo[reg.id];
+                  const gruposUnicos = new Set(itemsRec.map(it => it.proyecto).filter(Boolean));
+                  state.borradoresGuardados[reg.id] = {
+                    clienteActual: { nombre: reg.cliente, empresa: reg.empresa },
+                    modoCotizacion: gruposUnicos.size > 1 ? 'comparativa' : 'unificada',
+                    descOverride: 'auto',
+                    itemsCotizacion: itemsRec,
+                    externos: []
+                  };
+                }
+              });
             }
           }
 
@@ -1639,8 +1747,17 @@
         state.historialCotizaciones[idxExist] = registroLocal;
       } else {
         state.historialCotizaciones.push(registroLocal);
-        state.consecutivo += 1;
       }
+
+      // Guardar copia completa para poder recargarla desde Historial en cualquier momento
+      state.borradoresGuardados[idCot] = {
+        clienteActual: { nombre: clienteNom, empresa: empresaNom },
+        modoCotizacion: state.modoCotizacion,
+        descOverride: state.descOverride,
+        itemsCotizacion: JSON.parse(JSON.stringify(state.itemsCotizacion)),
+        externos: JSON.parse(JSON.stringify(state.externos))
+      };
+
       state.ultimaCotizacionId = idCot;
       save();
       actualizarEtiquetaCodigo();
@@ -1673,7 +1790,7 @@
             }
           })
         });
-        alert(`✓ Cotización ${idCot} guardada en Google Sheets como "Enviada".\nCuando el cliente elija un paquete, usa el botón "✓ Cerrar con esta Opción".`);
+        alert(`✓ Cotización ${idCot} guardada.\nPuedes limpiar la mesa con tranquilidad: cuando quieras cerrarla, búscala en "3. Historial Cotizaciones" y haz clic en "📂 Cargar".`);
       } catch (e) {
         alert('No se pudo conectar con Google Sheets.');
       }
