@@ -20,6 +20,7 @@
       --green: #5a9e7a;
       --red: #c05050;
       --warn: #d4943a;
+      --blue: #5a8ec9;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; line-height: 1.5; }
@@ -68,7 +69,7 @@
     .kpi.gold strong { color: var(--accent2); }
 
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 640px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 680px; }
     th { text-align: left; font-family: 'DM Mono', monospace; font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; padding: 10px; border-bottom: 1px solid var(--border); }
     td { padding: 10px; border-bottom: 1px solid var(--surface3); }
     tr.project-group-row td { background: rgba(201, 168, 76, 0.07); border-top: 1px solid rgba(201, 168, 76, 0.35); border-bottom: 1px solid rgba(201, 168, 76, 0.35); font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent2); }
@@ -76,7 +77,24 @@
     .badge { font-family: 'DM Mono', monospace; font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; display: inline-block; }
     .badge-ok { background: rgba(90, 158, 122, 0.15); color: var(--green); border: 1px solid rgba(90, 158, 122, 0.4); }
     .badge-warn { background: rgba(212, 148, 58, 0.15); color: var(--warn); border: 1px solid rgba(212, 148, 58, 0.4); }
+    .badge-info { background: rgba(201, 168, 76, 0.15); color: var(--accent2); border: 1px solid rgba(201, 168, 76, 0.4); }
     .sync-status { font-family: 'DM Mono', monospace; font-size: 0.78rem; padding: 6px 10px; border-radius: 5px; background: var(--surface2); border: 1px solid var(--border); }
+
+    /* SELECTORES DE ESTADO EN HISTORIAL */
+    .status-select {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 5px;
+      font-weight: 500;
+      cursor: pointer;
+      min-width: 145px;
+    }
+    .status-select.st-pendiente { background: rgba(201, 168, 76, 0.14); color: var(--accent2); border-color: rgba(201, 168, 76, 0.45); }
+    .status-select.st-enviada { background: rgba(90, 142, 201, 0.14); color: #8ab8e8; border-color: rgba(90, 142, 201, 0.45); }
+    .status-select.st-negociacion { background: rgba(212, 148, 58, 0.16); color: var(--warn); border-color: rgba(212, 148, 58, 0.5); }
+    .status-select.st-aprobado { background: rgba(90, 158, 122, 0.18); color: #79c99e; border-color: rgba(90, 158, 122, 0.55); }
+    .status-select.st-recotizado { background: rgba(155, 114, 207, 0.16); color: #c4a1f0; border-color: rgba(155, 114, 207, 0.45); }
+    .status-select.st-rechazado { background: rgba(192, 80, 80, 0.16); color: #e88a8a; border-color: rgba(192, 80, 80, 0.45); }
 
     .mode-bar { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
     .card-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
@@ -184,26 +202,35 @@
     <nav class="nav-tabs">
       <button class="tab-btn active" onclick="abrirTab('tab-cotizador', this)">1. Cotizador Modular</button>
       <button class="tab-btn" onclick="abrirTab('tab-proforma', this)">2. Proforma & PDF</button>
-      <button class="tab-btn" onclick="abrirTab('tab-finanzas', this)">3. Finanzas & Equipos</button>
-      <button class="tab-btn" onclick="abrirTab('tab-tributario', this)">4. Tributario (RUT)</button>
-      <button class="tab-btn" onclick="abrirTab('tab-aprendizaje', this)">5. Calibración Real</button>
-      <button class="tab-btn" onclick="abrirTab('tab-sheets', this)">6. Conexión Sheets</button>
+      <button class="tab-btn" onclick="abrirTab('tab-historial', this)">3. Historial Cotizaciones</button>
+      <button class="tab-btn" onclick="abrirTab('tab-finanzas', this)">4. Finanzas & Equipos</button>
+      <button class="tab-btn" onclick="abrirTab('tab-tributario', this)">5. Tributario (RUT)</button>
+      <button class="tab-btn" onclick="abrirTab('tab-aprendizaje', this)">6. Calibración Real</button>
+      <button class="tab-btn" onclick="abrirTab('tab-sheets', this)">7. Conexión Sheets</button>
     </nav>
 
     <!-- TAB 1: COTIZADOR MODULAR -->
     <section id="tab-cotizador" class="tab-panel active">
       <div class="card">
-        <h2>Modalidad de Negociación y Descuento Global</h2>
-        <p class="desc">Elige si todos los paquetes pertenecen a una misma orden (suman volumen global) o si son variantes comparativas (Opción A vs. Opción B) en la misma propuesta.</p>
+        <h2>Datos Rápidos del Cliente y Modalidad</h2>
+        <p class="desc">Asigna el cliente antes de guardar en Sheets y define cómo se agrupan los entregables.</p>
         <div class="mode-bar">
-          <div class="field" style="flex: 1.5; min-width: 240px;">
-            <label>Modo de Agrupación</label>
-            <select id="cot-modo" onchange="cambiarModoCotizacion()">
-              <option value="unificada" selected>Orden Unificada (Suma entregas de todos los lotes para descuento global)</option>
-              <option value="comparativa">Variantes Comparativas (Opción A vs. Opción B independientes en PDF)</option>
-            </select>
+          <div class="field" style="flex: 1; min-width: 180px;">
+            <label>Nombre Cliente</label>
+            <input type="text" id="cot-cli-nombre" value="Cliente Comercial" oninput="sincronizarClienteInputs('cot')">
           </div>
           <div class="field" style="flex: 1; min-width: 180px;">
+            <label>Empresa / Marca Cliente</label>
+            <input type="text" id="cot-cli-empresa" value="Marca S.A.S." oninput="sincronizarClienteInputs('cot')">
+          </div>
+          <div class="field" style="flex: 1.4; min-width: 220px;">
+            <label>Modo de Agrupación</label>
+            <select id="cot-modo" onchange="cambiarModoCotizacion()">
+              <option value="unificada" selected>Orden Unificada (Suma entregas para descuento global)</option>
+              <option value="comparativa">Variantes Comparativas (Opción A vs. Opción B en PDF)</option>
+            </select>
+          </div>
+          <div class="field" style="flex: 0.9; min-width: 160px;">
             <label>Descuento Global (%)</label>
             <select id="cot-desc-override" onchange="cambiarModoCotizacion()">
               <option value="auto" selected>Automático por Volumen</option>
@@ -214,9 +241,9 @@
               <option value="20">20% Negociado</option>
             </select>
           </div>
-          <div id="info-volumen-global" style="font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent2); padding-bottom: 4px;">
-            Volumen total detectado: 0 entregables
-          </div>
+        </div>
+        <div id="info-volumen-global" style="font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent2); margin-bottom: 18px;">
+          Volumen total detectado: 0 entregables
         </div>
 
         <h2>Agregar Módulo de Servicio</h2>
@@ -267,7 +294,10 @@
 
       <div class="card">
         <div class="card-header-flex">
-          <h2>Detalle de la Cotización Actual</h2>
+          <div>
+            <h2>Detalle de la Cotización Actual</h2>
+            <p id="lbl-codigo-activo" style="font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--accent2);">Próximo código estimado: IBAMEN-2026-001</p>
+          </div>
           <div class="card-actions-flex">
             <button class="btn" onclick="guardarCotizacionEnSheets()">☁ Guardar en Google Sheets</button>
             <button class="btn btn-danger" onclick="limpiarCotizacion()">Vaciar</button>
@@ -348,8 +378,8 @@
 
         <div style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px;">
           <div class="grid" style="flex: 1; min-width: 240px;">
-            <div class="field"><label>Nombre Cliente</label><input type="text" id="cli-nombre" value="Cliente Comercial" oninput="renderizarProforma()"></div>
-            <div class="field"><label>Empresa / Marca Cliente</label><input type="text" id="cli-empresa" value="Marca S.A.S." oninput="renderizarProforma()"></div>
+            <div class="field"><label>Nombre Cliente</label><input type="text" id="cli-nombre" value="Cliente Comercial" oninput="sincronizarClienteInputs('prof')"></div>
+            <div class="field"><label>Empresa / Marca Cliente</label><input type="text" id="cli-empresa" value="Marca S.A.S." oninput="sincronizarClienteInputs('prof')"></div>
             <div class="field"><label>Idioma Propuesta</label>
               <select id="cli-idioma" onchange="renderizarProforma()">
                 <option value="es">Español (COP/USD)</option>
@@ -364,7 +394,73 @@
       <div id="zona-proforma" class="proforma-box"></div>
     </section>
 
-    <!-- TAB 3: FINANZAS Y EQUIPOS -->
+    <!-- TAB 3: HISTORIAL DE COTIZACIONES -->
+    <section id="tab-historial" class="tab-panel">
+      <div class="card">
+        <div class="card-header-flex">
+          <div>
+            <h2>Historial y Control de Estados CRM</h2>
+            <p class="desc" style="margin-bottom: 0;">Cambia el estado directamente en la lista desplegable; se actualizará al instante en el dashboard de tu Google Sheets.</p>
+          </div>
+          <div class="card-actions-flex" style="align-items: center;">
+            <span id="hist-sync-msg" style="font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--green);"></span>
+            <button class="btn btn-ghost" onclick="sincronizarDesdeSheets()">↻ Actualizar desde Sheets</button>
+          </div>
+        </div>
+
+        <div class="mode-bar" style="margin-top: 14px;">
+          <div class="field" style="flex: 2; min-width: 220px;">
+            <label>Buscar por Código, Cliente o Empresa</label>
+            <input type="text" id="hist-buscar" placeholder="Ej. IBAMEN-2026 o nombre de cliente..." oninput="renderizarHistorial()">
+          </div>
+          <div class="field" style="flex: 1; min-width: 180px;">
+            <label>Filtrar por Estado</label>
+            <select id="hist-filtro-estado" onchange="renderizarHistorial()">
+              <option value="TODOS" selected>Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Enviada">Enviada</option>
+              <option value="En negociación">En negociación</option>
+              <option value="Aprobado">Aprobado</option>
+              <option value="Recotizado">Recotizado</option>
+              <option value="Rechazado">Rechazado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 16px;">
+          <div class="kpi">
+            <span>Total Cotizaciones</span>
+            <strong id="hist-kpi-count">0</strong>
+          </div>
+          <div class="kpi">
+            <span>Monto Total Cotizado</span>
+            <strong id="hist-kpi-total">$0</strong>
+          </div>
+          <div class="kpi gold">
+            <span>Total Aprobado</span>
+            <strong id="hist-kpi-aprobado">$0</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código Cotización</th>
+                <th>Fecha</th>
+                <th>Cliente / Empresa</th>
+                <th>Subtotal Servicios</th>
+                <th>Total Final</th>
+                <th>Estado CRM (Editable)</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-historial"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FINANZAS Y EQUIPOS -->
     <section id="tab-finanzas" class="tab-panel">
       <div class="card">
         <h2>Estructura Financiera Base, Margen Comercial y Tarifa Piso</h2>
@@ -397,7 +493,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: TRIBUTARIO CALIBRADO CON RUT -->
+    <!-- TAB 5: TRIBUTARIO CALIBRADO CON RUT -->
     <section id="tab-tributario" class="tab-panel">
       <div class="card">
         <h2>Perfil Tributario (RUT: 1083008440-7 · CIIU 7310 / 7420)</h2>
@@ -425,7 +521,7 @@
       </div>
     </section>
 
-    <!-- TAB 5: APRENDIZAJE -->
+    <!-- TAB 6: APRENDIZAJE -->
     <section id="tab-aprendizaje" class="tab-panel">
       <div class="card">
         <h2>Registro de Tiempos Reales vs. Estimados</h2>
@@ -449,7 +545,7 @@
       </div>
     </section>
 
-    <!-- TAB 6: CONEXIÓN GOOGLE SHEETS -->
+    <!-- TAB 7: CONEXIÓN GOOGLE SHEETS -->
     <section id="tab-sheets" class="tab-panel">
       <div class="card">
         <h2>Sincronización Bidireccional con Google Sheets</h2>
@@ -469,6 +565,15 @@
 
   <script>
     const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyraayn1NC5uM1J5rJVOfoTob9Pxa7CBgM2BDubpWyTHiZV7owRvH88nwSn0SiITEb2/exec';
+
+    const ESTADOS_CRM = [
+      'Pendiente',
+      'Enviada',
+      'En negociación',
+      'Aprobado',
+      'Recotizado',
+      'Rechazado'
+    ];
 
     const CATALOGO = {
       PROD: {
@@ -554,6 +659,7 @@
     const STORAGE_KEY = 'calculadora_ibamen_db_v6';
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
       marca: { nombre: 'Cristian iBamen', logoData: '' },
+      clienteActual: { nombre: 'Cliente Comercial', empresa: 'Marca S.A.S.' },
       modoCotizacion: 'unificada',
       descOverride: 'auto',
       finanzas: { user: 1300000, wife: 3200000, hogar: 4800000, meta: 2000000, subs: 126044, horas: 120, margen: 20 },
@@ -569,6 +675,7 @@
       ],
       itemsCotizacion: [],
       externos: [],
+      historialCotizaciones: [],
       aprendizaje: {},
       consecutivo: 1,
       sheetsUrl: DEFAULT_SHEETS_URL,
@@ -577,11 +684,40 @@
 
     if (!state.sheetsUrl) state.sheetsUrl = DEFAULT_SHEETS_URL;
     if (!state.marca) state.marca = { nombre: 'Cristian iBamen', logoData: '' };
+    if (!state.clienteActual) state.clienteActual = { nombre: 'Cliente Comercial', empresa: 'Marca S.A.S.' };
+    if (!Array.isArray(state.historialCotizaciones)) state.historialCotizaciones = [];
     if (state.finanzas.margen === undefined) state.finanzas.margen = 20;
     if (!state.modoCotizacion) state.modoCotizacion = 'unificada';
     if (!state.descOverride) state.descOverride = 'auto';
 
     function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function sincronizarClienteInputs(origen) {
+      if (origen === 'cot') {
+        state.clienteActual.nombre = document.getElementById('cot-cli-nombre').value;
+        state.clienteActual.empresa = document.getElementById('cot-cli-empresa').value;
+        document.getElementById('cli-nombre').value = state.clienteActual.nombre;
+        document.getElementById('cli-empresa').value = state.clienteActual.empresa;
+      } else {
+        state.clienteActual.nombre = document.getElementById('cli-nombre').value;
+        state.clienteActual.empresa = document.getElementById('cli-empresa').value;
+        document.getElementById('cot-cli-nombre').value = state.clienteActual.nombre;
+        document.getElementById('cot-cli-empresa').value = state.clienteActual.empresa;
+      }
+      save();
+      renderizarProforma();
+    }
+
+    function obtenerProximoCodigo() {
+      const primerSrv = state.itemsCotizacion.length > 0 ? state.itemsCotizacion[0].srv : 'SERV';
+      const maxNum = Math.max(state.consecutivo, state.historialCotizaciones.length + 1);
+      return `IBAMEN-${new Date().getFullYear()}-${primerSrv}-${String(maxNum).padStart(3, '0')}`;
+    }
+
+    function actualizarEtiquetaCodigo() {
+      const el = document.getElementById('lbl-codigo-activo');
+      if (el) el.textContent = `Código a emitir: ${obtenerProximoCodigo()}`;
+    }
 
     function cambiarModoCotizacion() {
       state.modoCotizacion = document.getElementById('cot-modo').value;
@@ -670,6 +806,7 @@
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
       if (id === 'tab-proforma') renderizarProforma();
+      if (id === 'tab-historial') renderizarHistorial();
     }
 
     function cargarSelectsCatalogo() {
@@ -876,6 +1013,7 @@
     }
 
     function renderizarCotizacion() {
+      actualizarEtiquetaCodigo();
       const tbody = document.getElementById('tabla-items-cotizacion');
       const est = calcularEstructuraCotizacion();
 
@@ -989,6 +1127,7 @@
       const logoSrc = state.marca.logoData;
       const est = calcularEstructuraCotizacion();
       const esEN = lang === 'en';
+      const codigoPropuesta = obtenerProximoCodigo();
 
       let brandHTML = '';
       if (logoSrc && logoPos !== 'no') {
@@ -1110,7 +1249,8 @@
           </div>
           <div style="text-align:right;">
             <strong>${esEN ? 'COMMERCIAL PROPOSAL' : 'PROPUESTA COMERCIAL'}</strong>
-            <p style="font-size:0.85rem; color:#555;">${new Date().toLocaleDateString(esEN ? 'en-US' : 'es-CO')}</p>
+            <p style="font-size:0.85rem; color:#141412; font-family:'DM Mono', monospace;">${codigoPropuesta}</p>
+            <p style="font-size:0.82rem; color:#555;">${new Date().toLocaleDateString(esEN ? 'en-US' : 'es-CO')}</p>
           </div>
         </div>
         <p style="margin-bottom:20px;"><strong>${esEN ? 'Prepared for:' : 'Preparado para:'}</strong> ${cliente} — ${empresa}</p>
@@ -1119,6 +1259,131 @@
           <strong>${esEN ? 'Terms:' : 'Condiciones:'}</strong> ${esEN ? '50% advance to lock schedule, 50% upon delivery. Includes 2 rounds of revisions.' : '50% anticipo para bloqueo de agenda, 50% contra entrega. No responsable de IVA (Art. 437 E.T.). Incluye 2 rondas de ajustes.'}
         </div>
       `;
+    }
+
+    function obtenerClaseEstado(estado) {
+      const e = (estado || 'Pendiente').toLowerCase();
+      if (e === 'aprobado') return 'st-aprobado';
+      if (e === 'enviada') return 'st-enviada';
+      if (e.includes('negociaci')) return 'st-negociacion';
+      if (e === 'recotizado') return 'st-recotizado';
+      if (e === 'rechazado') return 'st-rechazado';
+      return 'st-pendiente';
+    }
+
+    async function cambiarEstadoCotizacion(idCotizacion, nuevoEstado, selectEl) {
+      const idx = state.historialCotizaciones.findIndex(c => c.id === idCotizacion);
+      if (idx === -1) return;
+
+      state.historialCotizaciones[idx].estado = nuevoEstado;
+      save();
+
+      if (selectEl) {
+        selectEl.className = `status-select ${obtenerClaseEstado(nuevoEstado)}`;
+      }
+      renderizarHistorial();
+
+      const msgEl = document.getElementById('hist-sync-msg');
+      if (!state.sheetsUrl) {
+        if (msgEl) msgEl.textContent = `✓ Estado actualizado localmente (${nuevoEstado})`;
+        return;
+      }
+
+      if (msgEl) {
+        msgEl.style.color = 'var(--accent2)';
+        msgEl.textContent = `Sincronizando ${idCotizacion} → ${nuevoEstado}...`;
+      }
+
+      try {
+        await fetch(state.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tipo: 'ACTUALIZAR_ESTADO',
+            datos: {
+              idCotizacion: idCotizacion,
+              nuevoEstado: nuevoEstado
+            }
+          })
+        });
+        if (msgEl) {
+          msgEl.style.color = 'var(--green)';
+          msgEl.textContent = `✓ ${idCotizacion} actualizado a "${nuevoEstado}" en Sheets`;
+        }
+      } catch (err) {
+        if (msgEl) {
+          msgEl.style.color = 'var(--warn)';
+          msgEl.textContent = 'Guardado localmente (revisa conexión con Sheets)';
+        }
+      }
+    }
+
+    function renderizarHistorial() {
+      const tbody = document.getElementById('tabla-historial');
+      const filtroTexto = (document.getElementById('hist-buscar')?.value || '').toLowerCase().trim();
+      const filtroEstado = document.getElementById('hist-filtro-estado')?.value || 'TODOS';
+
+      let totalMonto = 0;
+      let totalAprobado = 0;
+
+      const filtradas = state.historialCotizaciones.filter(c => {
+        const coincideTexto = !filtroTexto ||
+          (c.id || '').toLowerCase().includes(filtroTexto) ||
+          (c.cliente || '').toLowerCase().includes(filtroTexto) ||
+          (c.empresa || '').toLowerCase().includes(filtroTexto);
+        const coincideEstado = filtroEstado === 'TODOS' || (c.estado || 'Pendiente').toLowerCase() === filtroEstado.toLowerCase();
+        return coincideTexto && coincideEstado;
+      });
+
+      state.historialCotizaciones.forEach(c => {
+        const valCOP = c.moneda === 'USD' ? (Number(c.total) || 0) * state.trm : (Number(c.total) || 0);
+        totalMonto += valCOP;
+        if ((c.estado || '').toLowerCase() === 'aprobado') {
+          totalAprobado += valCOP;
+        }
+      });
+
+      document.getElementById('hist-kpi-count').textContent = state.historialCotizaciones.length;
+      document.getElementById('hist-kpi-total').textContent = formatMoney(totalMonto);
+      document.getElementById('hist-kpi-aprobado').textContent = formatMoney(totalAprobado);
+
+      if (filtradas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay cotizaciones registradas o que coincidan con el filtro.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtradas.slice().reverse().map(c => {
+        const estadoActual = c.estado || 'Pendiente';
+        const claseSelect = obtenerClaseEstado(estadoActual);
+        const opciones = ESTADOS_CRM.includes(estadoActual) ? ESTADOS_CRM : [estadoActual, ...ESTADOS_CRM];
+
+        const opcionesHTML = opciones.map(estOpt =>
+          `<option value="${estOpt}" ${estOpt.toLowerCase() === estadoActual.toLowerCase() ? 'selected' : ''}>${estOpt}</option>`
+        ).join('');
+
+        const subFmt = c.moneda === 'USD'
+          ? `$${Number(c.subtotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD`
+          : `$${Math.round(Number(c.subtotal || 0)).toLocaleString('es-CO')} COP`;
+        const totFmt = c.moneda === 'USD'
+          ? `$${Number(c.total || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD`
+          : `$${Math.round(Number(c.total || 0)).toLocaleString('es-CO')} COP`;
+
+        return `
+          <tr>
+            <td style="font-family:'DM Mono', monospace; color:var(--accent2);"><strong>${c.id}</strong></td>
+            <td style="font-size:0.82rem; color:var(--text-muted);">${c.fecha || '—'}</td>
+            <td><strong>${c.cliente || 'Sin nombre'}</strong><br><span style="font-size:0.8rem; color:var(--text-muted);">${c.empresa || ''}</span></td>
+            <td>${subFmt}</td>
+            <td><strong>${totFmt}</strong></td>
+            <td>
+              <select class="status-select ${claseSelect}" onchange="cambiarEstadoCotizacion('${c.id}', this.value, this)">
+                ${opcionesHTML}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function recalcularFinanzas() {
@@ -1177,21 +1442,47 @@
       try {
         const res = await fetch(`${state.sheetsUrl}?accion=leerTodo`);
         const data = await res.json();
-        if (data.status === 'ok' && Array.isArray(data.tiemposReales)) {
-          const nuevoAprendizaje = {};
-          data.tiemposReales.forEach(fila => {
-            const [, srv, mod, comp, est, real] = fila;
-            if (!srv || !mod) return;
-            const key = `${srv} · ${mod} (${comp})`;
-            if (!nuevoAprendizaje[key]) nuevoAprendizaje[key] = { muestras: 0, sumEst: 0, sumReal: 0 };
-            nuevoAprendizaje[key].muestras += 1;
-            nuevoAprendizaje[key].sumEst += Number(est) || 0;
-            nuevoAprendizaje[key].sumReal += Number(real) || 0;
-          });
-          state.aprendizaje = nuevoAprendizaje;
+        if (data.status === 'ok') {
+          if (Array.isArray(data.tiemposReales)) {
+            const nuevoAprendizaje = {};
+            data.tiemposReales.forEach(fila => {
+              const [, srv, mod, comp, est, real] = fila;
+              if (!srv || !mod) return;
+              const key = `${srv} · ${mod} (${comp})`;
+              if (!nuevoAprendizaje[key]) nuevoAprendizaje[key] = { muestras: 0, sumEst: 0, sumReal: 0 };
+              nuevoAprendizaje[key].muestras += 1;
+              nuevoAprendizaje[key].sumEst += Number(est) || 0;
+              nuevoAprendizaje[key].sumReal += Number(real) || 0;
+            });
+            state.aprendizaje = nuevoAprendizaje;
+          }
+
+          if (Array.isArray(data.historialCotizaciones)) {
+            const histParseado = data.historialCotizaciones.map(fila => {
+              const fechaRaw = fila[0] ? String(fila[0]).slice(0, 10) : '';
+              return {
+                fecha: fechaRaw,
+                id: fila[1] || '',
+                cliente: fila[2] || '',
+                empresa: fila[3] || '',
+                moneda: fila[4] || 'COP',
+                subtotal: Number(fila[6]) || 0,
+                total: Number(fila[9]) || 0,
+                estado: fila[10] || 'Pendiente'
+              };
+            }).filter(item => item.id);
+
+            state.historialCotizaciones = histParseado;
+            if (histParseado.length >= state.consecutivo) {
+              state.consecutivo = histParseado.length + 1;
+            }
+          }
+
           save();
+          actualizarEtiquetaCodigo();
           renderizarAprendizaje();
-          log.textContent = `✓ Sincronizado: ${data.tiemposReales.length} muestras de tiempo y ${data.historialCotizaciones.length} cotizaciones leídas desde Sheets.`;
+          renderizarHistorial();
+          log.textContent = `✓ Sincronizado: ${data.tiemposReales?.length || 0} muestras de tiempo y ${state.historialCotizaciones.length} cotizaciones leídas desde Sheets.`;
         }
       } catch (err) {
         log.textContent = 'Error leyendo Google Sheets. Verifica que la implementación tenga acceso para "Cualquier persona".';
@@ -1204,8 +1495,10 @@
         return;
       }
       const est = calcularEstructuraCotizacion();
-      const primerSrv = state.itemsCotizacion[0].srv;
-      const idCot = `IBAMEN-${new Date().getFullYear()}-${primerSrv}-${String(state.consecutivo).padStart(3, '0')}`;
+      const idCot = obtenerProximoCodigo();
+      const clienteNom = document.getElementById('cot-cli-nombre').value.trim() || 'Cliente Comercial';
+      const empresaNom = document.getElementById('cot-cli-empresa').value.trim() || 'Marca S.A.S.';
+      const monedaSel = document.getElementById('sel-moneda').value;
 
       const itemsParaSheets = [];
       est.gruposEvaluados.forEach(g => {
@@ -1222,10 +1515,24 @@
         });
       });
 
+      const registroLocal = {
+        fecha: new Date().toISOString().slice(0, 10),
+        id: idCot,
+        cliente: clienteNom,
+        empresa: empresaNom,
+        moneda: monedaSel,
+        subtotal: monedaSel === 'USD' ? Number((est.sumNetoServicios / state.trm).toFixed(2)) : Math.round(est.sumNetoServicios),
+        total: monedaSel === 'USD' ? Number((est.granTotal / state.trm).toFixed(2)) : Math.round(est.granTotal),
+        estado: 'Pendiente'
+      };
+
       if (!state.sheetsUrl) {
-        alert('Cotización guardada localmente (' + idCot + ').');
+        state.historialCotizaciones.push(registroLocal);
         state.consecutivo += 1;
         save();
+        actualizarEtiquetaCodigo();
+        renderizarHistorial();
+        alert('Cotización guardada localmente (' + idCot + ').');
         return;
       }
 
@@ -1238,9 +1545,9 @@
             tipo: 'GUARDAR_COTIZACION',
             datos: {
               idCotizacion: idCot,
-              cliente: document.getElementById('cli-nombre').value,
-              empresa: document.getElementById('cli-empresa').value,
-              moneda: document.getElementById('sel-moneda').value,
+              cliente: clienteNom,
+              empresa: empresaNom,
+              moneda: monedaSel,
               trm: state.trm,
               subtotalServicios: Math.round(est.sumNetoServicios),
               totalExternos: Math.round(est.sumExternos),
@@ -1250,9 +1557,12 @@
             }
           })
         });
+        state.historialCotizaciones.push(registroLocal);
         state.consecutivo += 1;
         save();
-        alert(`✓ Cotización ${idCot} enviada a Google Sheets.`);
+        actualizarEtiquetaCodigo();
+        renderizarHistorial();
+        alert(`✓ Cotización ${idCot} guardada y visible en el Historial.`);
       } catch (e) {
         alert('No se pudo conectar con Google Sheets.');
       }
@@ -1310,6 +1620,11 @@
     }
 
     window.onload = async () => {
+      document.getElementById('cot-cli-nombre').value = state.clienteActual.nombre || 'Cliente Comercial';
+      document.getElementById('cot-cli-empresa').value = state.clienteActual.empresa || 'Marca S.A.S.';
+      document.getElementById('cli-nombre').value = state.clienteActual.nombre || 'Cliente Comercial';
+      document.getElementById('cli-empresa').value = state.clienteActual.empresa || 'Marca S.A.S.';
+
       document.getElementById('cot-modo').value = state.modoCotizacion || 'unificada';
       document.getElementById('cot-desc-override').value = state.descOverride || 'auto';
 
@@ -1346,12 +1661,14 @@
       obtenerTarifas();
       renderizarCotizacion();
       renderizarAprendizaje();
+      renderizarHistorial();
       if (state.sheetsUrl) sincronizarDesdeSheets();
 
       document.getElementById('sel-moneda').addEventListener('change', () => {
         obtenerTarifas();
         renderizarCotizacion();
         renderizarProforma();
+        renderizarHistorial();
       });
     };
   </script>
