@@ -52,10 +52,15 @@
 
     .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .field label { font-size: 0.78rem; color: var(--text-muted); font-family: 'DM Mono', monospace; }
-    input, select, textarea { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 10px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.92rem; width: 100%; min-width: 0; outline: none; }
+    input, select, textarea { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 10px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.92rem; width: 100%; min-width: 0; outline: none; transition: border-color 0.3s, background-color 0.3s; }
     textarea { font-family: 'DM Sans', sans-serif; resize: vertical; min-height: 76px; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     input[type="file"] { padding: 7px; font-size: 0.82rem; cursor: pointer; }
+
+    .field-autofilled {
+      border-color: var(--green) !important;
+      background-color: rgba(90, 158, 122, 0.16) !important;
+    }
 
     .btn { background: var(--accent); color: #0a0a08; border: none; padding: 10px 18px; border-radius: 5px; font-family: 'DM Mono', monospace; font-weight: 500; font-size: 0.85rem; cursor: pointer; transition: 0.2s; white-space: nowrap; }
     .btn:hover { background: var(--accent2); }
@@ -112,7 +117,7 @@
 
     .soporte-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
     .soporte-status { font-family: 'DM Mono', monospace; font-size: 0.76rem; color: var(--text-muted); }
-    .rut-parsed-pill { background: rgba(90, 158, 122, 0.12); border: 1px solid rgba(90, 158, 122, 0.4); border-radius: 5px; padding: 10px 12px; font-family: 'DM Mono', monospace; font-size: 0.78rem; color: #9ce6be; margin-top: 10px; display: none; }
+    .rut-parsed-pill { background: rgba(90, 158, 122, 0.12); border: 1px solid rgba(90, 158, 122, 0.4); border-radius: 5px; padding: 10px 12px; font-family: 'DM Mono', monospace; font-size: 0.78rem; color: #9ce6be; margin-top: 10px; display: none; line-height: 1.5; }
 
     .proforma-box { background: #ffffff; color: #141412; padding: 40px; border-radius: 6px; font-family: 'DM Sans', sans-serif; width: 100%; overflow-x: auto; }
     .proforma-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #141412; padding-bottom: 20px; margin-bottom: 24px; gap: 20px; flex-wrap: wrap; }
@@ -492,7 +497,7 @@
           </div>
           <div class="field">
             <label>Ciudad de Expedición</label>
-            <input type="text" id="cc-ciudad" value="Bogotá D.C." oninput="renderizarCuentaCobro()">
+            <input type="text" id="cc-ciudad" value="Bogotá D.C." oninput="guardarEmisorLocal(); renderizarCuentaCobro()">
           </div>
           <div class="field">
             <label>Cotización Asociada (Opcional)</label>
@@ -506,7 +511,7 @@
         <div class="card-header-flex">
           <div>
             <h2>Soportes Tributarios y Bancarios (RUT & Certificación)</h2>
-            <p class="desc" style="margin-bottom: 0;">Sube tu RUT en PDF para leer y configurar automáticamente tus responsabilidades fiscales, y adjunta tu certificación bancaria para respaldarlos en Drive.</p>
+            <p class="desc" style="margin-bottom: 0;">Sube ambos PDFs: la calculadora extraerá automáticamente tus datos fiscales del RUT y tus datos de cuenta de la Certificación Bancaria para rellenar la Cuenta de Cobro sin digitar nada.</p>
           </div>
           <div class="card-actions-flex">
             <button class="btn btn-ghost btn-sm" onclick="subirSoportesADrive()">☁ Subir Soportes a Drive Ahora</button>
@@ -520,7 +525,8 @@
               <span id="badge-rut-estado" class="badge badge-warn">Sin cargar hoy</span>
             </div>
             <input type="file" id="file-rut-pdf" accept="application/pdf" onchange="procesarRutPDF(event)">
-            <span id="lbl-rut-info" class="soporte-status">Al seleccionar el PDF, el sistema extraerá tus códigos CIIU y responsabilidad de IVA automáticamente.</span>
+            <span id="lbl-rut-info" class="soporte-status">Extrae NIT, nombre, ciudad, contacto, códigos CIIU y responsabilidad de IVA.</span>
+            <div id="rut-parsed-summary" class="rut-parsed-pill"></div>
           </div>
 
           <div class="soporte-box">
@@ -529,11 +535,10 @@
               <span id="badge-banco-estado" class="badge badge-warn">Sin cargar hoy</span>
             </div>
             <input type="file" id="file-banco-pdf" accept="application/pdf" onchange="procesarCertificacionBancaria(event)">
-            <span id="lbl-banco-info" class="soporte-status">Se respaldará en Google Drive junto con la cuenta de cobro (vigencia recomendada: 30 días).</span>
+            <span id="lbl-banco-info" class="soporte-status">Extrae entidad bancaria, tipo de cuenta y número de cuenta automáticamente.</span>
+            <div id="banco-parsed-summary" class="rut-parsed-pill"></div>
           </div>
         </div>
-
-        <div id="rut-parsed-summary" class="rut-parsed-pill"></div>
       </div>
 
       <!-- Datos del Pagador / Cliente -->
@@ -574,7 +579,7 @@
 
       <!-- Concepto, Valores y Retenciones -->
       <div class="card">
-        <h2>Detalle del Servicio, Valores y Medio de Pago</h2>
+        <h2>Detalle del Servicio, Valores y Medio de Pago (Auto-completado desde Soportes)</h2>
         <div class="field" style="margin-bottom: 14px;">
           <label>Concepto Detallado del Servicio Prestado</label>
           <textarea id="cc-concepto" placeholder="Describe los servicios prestados, entregables o periodo de ejecución..." oninput="renderizarCuentaCobro()"></textarea>
@@ -614,10 +619,10 @@
           </div>
           <div class="field">
             <label>Número de Cuenta / Llave</label>
-            <input type="text" id="cc-num-cuenta" placeholder="Ej. 123-456789-00" oninput="guardarEmisorLocal(); renderizarCuentaCobro()">
+            <input type="text" id="cc-num-cuenta" placeholder="Se llena al subir Certificación Bancaria" oninput="guardarEmisorLocal(); renderizarCuentaCobro()">
           </div>
           <div class="field">
-            <label>Correo / Teléfono del Emisor (Tú)</label>
+            <label>Correo / Teléfono del Emisor (RUT)</label>
             <input type="text" id="cc-emisor-contacto" value="cristian@ibamen.com · +57 300 000 0000" oninput="guardarEmisorLocal(); renderizarCuentaCobro()">
           </div>
         </div>
@@ -875,7 +880,6 @@
       trm: 4250
     };
 
-    // Archivos PDF en memoria (no se guardan en localStorage para no llenar cuota de 5MB)
     let soportesEnMemoria = {
       rutBase64: '',
       rutNombre: '',
@@ -907,6 +911,13 @@
     if (!state.descOverride) state.descOverride = 'auto';
 
     function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function resaltarCampoAuto(idElemento) {
+      const el = document.getElementById(idElemento);
+      if (!el) return;
+      el.classList.add('field-autofilled');
+      setTimeout(() => el.classList.remove('field-autofilled'), 3500);
+    }
 
     function sincronizarClienteInputs(origen) {
       if (origen === 'cot') {
@@ -1847,7 +1858,7 @@
     }
 
     // ==========================================
-    // LECTOR DE RUT (PDF.JS) & SOPORTES PDF
+    // LECTOR AUTOMÁTICO DE PDF (RUT + BANCO)
     // ==========================================
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
@@ -1858,6 +1869,19 @@
       });
     }
 
+    async function extraerTextoPDF(file) {
+      if (!window.pdfjsLib) return '';
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let textoCompleto = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        textoCompleto += ' ' + content.items.map(it => it.str).join(' ');
+      }
+      return textoCompleto.replace(/\s+/g, ' ').trim();
+    }
+
     async function procesarRutPDF(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1866,25 +1890,13 @@
       const badge = document.getElementById('badge-rut-estado');
       const summaryBox = document.getElementById('rut-parsed-summary');
 
-      lblInfo.textContent = 'Leyendo RUT PDF y analizando responsabilidades fiscales...';
+      lblInfo.textContent = 'Analizando RUT PDF y actualizando tus datos tributarios...';
 
       try {
         soportesEnMemoria.rutBase64 = await fileToBase64(file);
         soportesEnMemoria.rutNombre = file.name;
 
-        let textoCompleto = '';
-        if (window.pdfjsLib) {
-          const arrayBuffer = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-          for (let i = 1; i <= pdf.numPages; i++) {
-            const page = await pdf.getPage(i);
-            const content = await page.getTextContent();
-            textoCompleto += ' ' + content.items.map(it => it.str).join(' ');
-          }
-        }
-
-        // Análisis inteligente de campos DIAN del RUT
-        const textoLimpio = textoCompleto.replace(/\s+/g, ' ');
+        const textoLimpio = await extraerTextoPDF(file);
 
         // 1. Detectar NIT (ej. 1083008440 7 o 1083008440-7)
         const matchNit = textoLimpio.match(/\b(\d{7,10})\s*[-–]?\s*(\d)\b/);
@@ -1892,7 +1904,7 @@
           state.tributario.nit = `${matchNit[1]}-${matchNit[2]}`;
         }
 
-        // 2. Detectar códigos CIIU (4 dígitos típicos de actividades audiovisuales/foto/publicidad)
+        // 2. Detectar códigos CIIU
         const posiblesCiiu = [...new Set((textoLimpio.match(/\b(7310|7420|5911|5912|5913|5914|900[1-9]|7410|7490|6201|8559)\b/g) || []))];
         if (posiblesCiiu.length > 0) {
           state.tributario.ciiu = posiblesCiiu.join(' / ');
@@ -1914,12 +1926,36 @@
           respDetectadas.push('49 - No responsable de IVA');
           state.tributario.regimen = 'No Responsable de IVA (Código 49)';
         }
-
         if (respDetectadas.length > 0) {
           state.tributario.responsabilidades = respDetectadas;
         }
 
-        // Actualizar perfil tributario automáticamente según lo leído en el RUT
+        // 4. Detectar correo electrónico y teléfono en el RUT para actualizar contacto del emisor
+        const matchEmail = textoLimpio.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+        const matchTel = textoLimpio.match(/\b(3\d{9})\b/);
+        if (matchEmail || matchTel) {
+          const emailRut = matchEmail ? matchEmail[0].toLowerCase() : '';
+          const telRut = matchTel ? `+57 ${matchTel[1]}` : '';
+          const nuevoContacto = [emailRut, telRut].filter(Boolean).join(' · ');
+          if (nuevoContacto) {
+            state.emisorCobro.contacto = nuevoContacto;
+            document.getElementById('cc-emisor-contacto').value = nuevoContacto;
+            resaltarCampoAuto('cc-emisor-contacto');
+          }
+        }
+
+        // 5. Detectar ciudad de domicilio en RUT
+        if (/BOGOT[ÁA]/i.test(textoLimpio)) {
+          state.emisorCobro.ciudad = 'Bogotá D.C.';
+          document.getElementById('cc-ciudad').value = 'Bogotá D.C.';
+          resaltarCampoAuto('cc-ciudad');
+        } else if (/SANTA MARTA/i.test(textoLimpio)) {
+          state.emisorCobro.ciudad = 'Santa Marta D.T.C.H.';
+          document.getElementById('cc-ciudad').value = 'Santa Marta D.T.C.H.';
+          resaltarCampoAuto('cc-ciudad');
+        }
+
+        // 6. Ajustar perfil tributario automáticamente
         if (posiblesCiiu.includes('7310') || posiblesCiiu.includes('7420') || posiblesCiiu.includes('5911')) {
           state.tributario.perfil = 'prod_4';
           state.tributario.rf = 4.0;
@@ -1935,20 +1971,20 @@
         renderizarProforma();
 
         badge.className = 'badge badge-ok';
-        badge.textContent = '✓ RUT Leído';
-        lblInfo.textContent = `Archivo listo: ${file.name}`;
+        badge.textContent = '✓ RUT Aplicado';
+        lblInfo.textContent = `Archivo leído: ${file.name}`;
 
         summaryBox.style.display = 'block';
         summaryBox.innerHTML = `
-          <strong>✓ Lectura automática del RUT completada:</strong><br>
-          • NIT: <strong>${state.tributario.nit}</strong> · Actividades CIIU: <strong>${state.tributario.ciiu}</strong><br>
-          • Régimen IVA: <strong>${state.tributario.regimen}</strong><br>
-          • Responsabilidades detectadas: ${state.tributario.responsabilidades.join(' | ')}
+          <strong>✓ Datos aplicados en Cuenta de Cobro y Perfil Tributario:</strong><br>
+          • NIT: <strong>${state.tributario.nit}</strong> · CIIU: <strong>${state.tributario.ciiu}</strong><br>
+          • Régimen: <strong>${state.tributario.regimen}</strong><br>
+          • Resp.: ${state.tributario.responsabilidades.join(' | ')}
         `;
       } catch (err) {
         badge.className = 'badge badge-warn';
-        badge.textContent = 'Cargado (sin texto)';
-        lblInfo.textContent = `Archivo ${file.name} listo para subir a Drive (PDF escaneado como imagen).`;
+        badge.textContent = 'Cargado (imagen)';
+        lblInfo.textContent = `Archivo ${file.name} listo para Drive (PDF escaneado sin texto seleccionable).`;
       }
     }
 
@@ -1958,15 +1994,127 @@
 
       const lblInfo = document.getElementById('lbl-banco-info');
       const badge = document.getElementById('badge-banco-estado');
+      const summaryBox = document.getElementById('banco-parsed-summary');
+
+      lblInfo.textContent = 'Leyendo Certificación Bancaria PDF y actualizando datos de pago...';
 
       try {
         soportesEnMemoria.bancoBase64 = await fileToBase64(file);
         soportesEnMemoria.bancoNombre = file.name;
-        badge.className = 'badge badge-ok';
-        badge.textContent = '✓ Lista para Drive';
-        lblInfo.textContent = `Archivo seleccionado: ${file.name} (se subirá al guardar).`;
+
+        const texto = await extraerTextoPDF(file);
+        let bancoDetectado = '';
+        let tipoDetectado = '';
+        let cuentaDetectada = '';
+
+        // 1. Detectar Banco / Billetera
+        const catalogoBancos = [
+          { regex: /BANCOLOMBIA/i, nombre: 'Bancolombia' },
+          { regex: /NEQUI/i, nombre: 'Nequi' },
+          { regex: /DAVIVIENDA/i, nombre: 'Davivienda' },
+          { regex: /DAVIPLATA/i, nombre: 'Daviplata' },
+          { regex: /BANCO\s+DE\s+BOGOT[ÁA]/i, nombre: 'Banco de Bogotá' },
+          { regex: /BBVA/i, nombre: 'BBVA Colombia' },
+          { regex: /SCOTIABANK|COLPATRIA/i, nombre: 'Scotiabank Colpatria' },
+          { regex: /BANCO\s+DE\s+OCCIDENTE/i, nombre: 'Banco de Occidente' },
+          { regex: /BANCO\s+AV\s+VILLAS|AV\s+VILLAS/i, nombre: 'Banco AV Villas' },
+          { regex: /BANCO\s+POPULAR/i, nombre: 'Banco Popular' },
+          { regex: /BANCO\s+CAJA\s+SOCIAL/i, nombre: 'Banco Caja Social' },
+          { regex: /NU\s+COLOMBIA|NUBANK/i, nombre: 'Nu Colombia' },
+          { regex: /LULO\s+BANK/i, nombre: 'Lulo Bank' },
+          { regex: /RAPPIPAY/i, nombre: 'RappiPay' },
+          { regex: /ITA[ÚU]/i, nombre: 'Itaú' },
+          { regex: /FALABELLA/i, nombre: 'Banco Falabella' },
+          { regex: /PICHINCHA/i, nombre: 'Banco Pichincha' }
+        ];
+
+        for (const b of catalogoBancos) {
+          if (b.regex.test(texto)) {
+            bancoDetectado = b.nombre;
+            break;
+          }
+        }
+
+        // 2. Detectar Tipo de Cuenta
+        if (/NEQUI|BRE-B|LLAVE/i.test(texto) || bancoDetectado === 'Nequi' || bancoDetectado === 'Daviplata') {
+          tipoDetectado = 'Nequi / Bre-B';
+        } else if (/CORRIENTE/i.test(texto)) {
+          tipoDetectado = 'Corriente';
+        } else if (/AHORROS?/i.test(texto)) {
+          tipoDetectado = 'Ahorros';
+        }
+
+        // 3. Detectar Número de Cuenta (evitando confundir con cédula 1083008440)
+        const nitSinDv = (state.tributario.nit || '1083008440').split('-')[0];
+        const patronesCuenta = [
+          /(?:CUENTA|N[ÚU]MERO|AHORROS|CORRIENTE|PRODUCTO|NO\.?|N°)\s*(?:DE\s+(?:AHORROS|CORRIENTE|CUENTA))?\s*[:#-]?\s*([0-9][0-9\s-]{7,18}[0-9])/i,
+          /\b(\d{3}[-\s]?\d{6}[-\s]?\d{2})\b/,
+          /\b(\d{9,14})\b/g
+        ];
+
+        for (let i = 0; i < patronesCuenta.length; i++) {
+          const pat = patronesCuenta[i];
+          if (pat.global) {
+            const candidatos = texto.match(pat) || [];
+            const valido = candidatos.find(num => {
+              const limpio = num.replace(/\D/g, '');
+              return limpio !== nitSinDv && limpio.length >= 9 && limpio.length <= 14;
+            });
+            if (valido) {
+              cuentaDetectada = valido.trim();
+              break;
+            }
+          } else {
+            const m = texto.match(pat);
+            if (m && m[1]) {
+              const limpio = m[1].replace(/\D/g, '');
+              if (limpio !== nitSinDv && limpio.length >= 8) {
+                cuentaDetectada = m[1].trim();
+                break;
+              }
+            }
+          }
+        }
+
+        // Aplicar los valores extraídos a los inputs y al estado
+        if (bancoDetectado) {
+          document.getElementById('cc-banco').value = bancoDetectado;
+          state.emisorCobro.banco = bancoDetectado;
+          resaltarCampoAuto('cc-banco');
+        }
+        if (tipoDetectado) {
+          document.getElementById('cc-tipo-cuenta').value = tipoDetectado;
+          state.emisorCobro.tipoCuenta = tipoDetectado;
+          resaltarCampoAuto('cc-tipo-cuenta');
+        }
+        if (cuentaDetectada) {
+          document.getElementById('cc-num-cuenta').value = cuentaDetectada;
+          state.emisorCobro.numCuenta = cuentaDetectada;
+          resaltarCampoAuto('cc-num-cuenta');
+        }
+
+        save();
+        renderizarCuentaCobro();
+
+        if (bancoDetectado || cuentaDetectada) {
+          badge.className = 'badge badge-ok';
+          badge.textContent = '✓ Datos Aplicados';
+          lblInfo.textContent = `Archivo leído: ${file.name}`;
+          summaryBox.style.display = 'block';
+          summaryBox.innerHTML = `
+            <strong>✓ Datos bancarios aplicados en la Cuenta de Cobro:</strong><br>
+            • Entidad: <strong>${bancoDetectado || document.getElementById('cc-banco').value}</strong> · Tipo: <strong>${tipoDetectado || document.getElementById('cc-tipo-cuenta').value}</strong><br>
+            • Número de Cuenta: <strong>${cuentaDetectada || 'No detectado automáticamente (revisar)'}</strong>
+          `;
+        } else {
+          badge.className = 'badge badge-warn';
+          badge.textContent = 'Cargado (revisar)';
+          lblInfo.textContent = `Archivo ${file.name} cargado, pero no se pudo leer texto automático (puede ser PDF como imagen).`;
+        }
       } catch (err) {
-        lblInfo.textContent = 'Error leyendo el archivo PDF.';
+        badge.className = 'badge badge-warn';
+        badge.textContent = 'Error lectura';
+        lblInfo.textContent = 'No se pudo procesar el PDF bancario.';
       }
     }
 
@@ -1993,7 +2141,8 @@
               rutNombre: soportesEnMemoria.rutNombre,
               bancoBase64: soportesEnMemoria.bancoBase64,
               bancoNombre: soportesEnMemoria.bancoNombre,
-              tributario: state.tributario
+              tributario: state.tributario,
+              emisorCobro: state.emisorCobro
             }
           })
         });
@@ -2014,7 +2163,7 @@
       }
       const descTrib = document.getElementById('desc-tributario-rut');
       if (descTrib) {
-        descTrib.textContent = `Configurado como Persona Natural · ${state.tributario.regimen} domiciliado en Bogotá D.C.`;
+        descTrib.textContent = `Configurado como Persona Natural · ${state.tributario.regimen} domiciliado en ${state.emisorCobro.ciudad || 'Bogotá D.C.'}.`;
       }
     }
 
@@ -2022,6 +2171,7 @@
     // MÓDULO 4: CUENTAS DE COBRO
     // ==========================================
     function guardarEmisorLocal() {
+      state.emisorCobro.ciudad = document.getElementById('cc-ciudad').value;
       state.emisorCobro.banco = document.getElementById('cc-banco').value;
       state.emisorCobro.tipoCuenta = document.getElementById('cc-tipo-cuenta').value;
       state.emisorCobro.numCuenta = document.getElementById('cc-num-cuenta').value;
@@ -2625,6 +2775,7 @@
       document.getElementById('cc-fecha').value = new Date().toISOString().slice(0, 10);
       const sigCC = (state.emisorCobro.ultimoConsecutivo || 13) + 1;
       document.getElementById('cc-numero').value = `CC-${sigCC}`;
+      document.getElementById('cc-ciudad').value = state.emisorCobro.ciudad || 'Bogotá D.C.';
       document.getElementById('cc-banco').value = state.emisorCobro.banco || 'Bancolombia';
       document.getElementById('cc-tipo-cuenta').value = state.emisorCobro.tipoCuenta || 'Ahorros';
       document.getElementById('cc-num-cuenta').value = state.emisorCobro.numCuenta || '';
