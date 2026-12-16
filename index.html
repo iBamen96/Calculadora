@@ -332,7 +332,7 @@
         <div class="card-header-flex">
           <div>
             <h2>Soportes Tributarios, Bancarios y Seguridad Social (Validación Automática)</h2>
-            <p class="desc" style="margin-bottom:0;">Cada campo verifica el contenido interno del PDF y rechaza archivos que no correspondan al documento solicitado.</p>
+            <p class="desc" style="margin-bottom:0;">Cada campo verifica el contenido interno y la fecha real de expedición del PDF.</p>
           </div>
           <div class="card-actions-flex">
             <button class="btn btn-ghost btn-sm" onclick="subirSoportesADrive()">☁ Subir Soportes a Drive Ahora</button>
@@ -346,7 +346,7 @@
               <span id="badge-rut-estado" class="badge badge-warn">Sin cargar</span>
             </div>
             <input type="file" id="file-rut-pdf" accept="application/pdf" onchange="procesarRutPDF(event)">
-            <span id="lbl-rut-info" class="soporte-status">Valida formato DIAN y extrae NIT, CIIU y responsabilidad de IVA.</span>
+            <span id="lbl-rut-info" class="soporte-status">Valida formato DIAN, fecha de generación, NIT, CIIU y responsabilidad de IVA.</span>
             <div id="rut-parsed-summary" class="rut-parsed-pill"></div>
             <div id="rut-error-summary" class="rut-error-pill"></div>
           </div>
@@ -357,7 +357,7 @@
               <span id="badge-banco-estado" class="badge badge-warn">Sin cargar</span>
             </div>
             <input type="file" id="file-banco-pdf" accept="application/pdf" onchange="procesarCertificacionBancaria(event)">
-            <span id="lbl-banco-info" class="soporte-status">Valida certificado bancario y extrae entidad, tipo y número de cuenta.</span>
+            <span id="lbl-banco-info" class="soporte-status">Valida certificado, fecha de expedición, entidad, tipo y número de cuenta.</span>
             <div id="banco-parsed-summary" class="rut-parsed-pill"></div>
             <div id="banco-error-summary" class="rut-error-pill"></div>
           </div>
@@ -542,7 +542,11 @@
       aprendizaje: {}, sheetsUrl: DEFAULT_SHEETS_URL, trm: 4250
     };
 
-    let soportesEnMemoria = { rutBase64: '', rutNombre: '', rutValido: false, bancoBase64: '', bancoNombre: '', bancoValido: false, pilaBase64: '', pilaNombre: '', pilaValido: false, pilaPeriodo: '', pilaNumero: '', pilaOperador: '' };
+    let soportesEnMemoria = {
+      rutBase64: '', rutNombre: '', rutValido: false, rutFechaExp: '',
+      bancoBase64: '', bancoNombre: '', bancoValido: false, bancoFechaExp: '',
+      pilaBase64: '', pilaNombre: '', pilaValido: false, pilaPeriodo: '', pilaNumero: '', pilaOperador: ''
+    };
 
     if (!state.sheetsUrl) state.sheetsUrl = DEFAULT_SHEETS_URL;
     if (!state.marca) state.marca = { nombre: 'Cristian iBamen', logoData: '' };
@@ -825,7 +829,43 @@
       }).join('');
     }
 
-    // VALIDADORES ESTRICTOS DE PDF
+    // VALIDADORES ESTRICTOS DE PDF Y LECTURA DE FECHAS DE EXPEDICIÓN
+    const MESES_ES = {
+      enero: '01', febrero: '02', marzo: '03', abril: '04', mayo: '05', junio: '06',
+      julio: '07', agosto: '08', septiembre: '09', setiembre: '09', octubre: '10',
+      noviembre: '11', diciembre: '12'
+    };
+
+    function calcularDiasDesde(isoDateStr) {
+      if (!isoDateStr) return null;
+      const [y, m, d] = isoDateStr.split('-').map(Number);
+      const fechaDoc = new Date(y, m - 1, d);
+      const hoy = new Date();
+      const hoySinHora = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+      return Math.floor((hoySinHora - fechaDoc) / (1000 * 60 * 60 * 24));
+    }
+
+    function extraerFechaGeneracionRUT(texto) {
+      const mGen = texto.match(/Fecha\s+generaci[oó]n\s+documento\s+PDF\s*:\s*(\d{2})[-\/](\d{2})[-\/](\d{4})/i);
+      if (mGen) return `${mGen[3]}-${mGen[2]}-${mGen[1]}`;
+      const mIso = texto.match(/Fecha\s+generaci[oó]n\s+documento\s+PDF\s*:\s*(\d{4})[-\/](\d{2})[-\/](\d{2})/i);
+      if (mIso) return `${mIso[1]}-${mIso[2]}-${mIso[3]}`;
+      return '';
+    }
+
+    function extraerFechaExpedicionBanco(texto) {
+      const mExp = texto.match(/(?:expide|expedid[ao]|emite|emitid[ao])\s+(?:el\s+)?(?:d[ií]a\s+)?(\d{1,2})\s+de\s+([a-záéíóú]+)\s+(?:de|del)\s+(\d{4})/i);
+      if (mExp) {
+        const dia = mExp[1].padStart(2, '0');
+        const mesKey = mExp[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const mes = MESES_ES[mesKey];
+        if (mes) return `${mExp[3]}-${mes}-${dia}`;
+      }
+      const mNum = texto.match(/(?:expedici[oó]n|emisi[oó]n)\s*:?\s*(\d{2})[-\/](\d{2})[-\/](\d{4})/i);
+      if (mNum) return `${mNum[3]}-${mNum[2]}-${mNum[1]}`;
+      return '';
+    }
+
     function fileToBase64(file) { return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result.split(',')[1]); r.onerror = reject; r.readAsDataURL(file); }); }
     async function extraerTextoPDF(file) {
       if (!window.pdfjsLib) return '';
@@ -848,17 +888,25 @@
       const file = event.target.files[0]; if (!file) return;
       limpiarEstadoSoporte('rut');
       const lblInfo = document.getElementById('lbl-rut-info'), badge = document.getElementById('badge-rut-estado'), summaryBox = document.getElementById('rut-parsed-summary');
-      lblInfo.textContent = 'Verificando autenticidad del RUT DIAN...';
+      lblInfo.textContent = 'Verificando autenticidad y fecha de generación del RUT...';
       try {
         const textoLimpio = await extraerTextoPDF(file);
         const tieneMarcadorDian = /(registro\s+[uú]nico\s+tributario|direcci[oó]n\s+de\s+impuestos\s+y\s+aduanas\s+nacionales|\bdian\b|responsabilidades,\s*calidades\s+y\s+atributos|formulario\s*001)/i.test(textoLimpio);
         if (!textoLimpio || !tieneMarcadorDian) {
-          soportesEnMemoria.rutBase64 = ''; soportesEnMemoria.rutNombre = ''; soportesEnMemoria.rutValido = false;
+          soportesEnMemoria.rutBase64 = ''; soportesEnMemoria.rutNombre = ''; soportesEnMemoria.rutValido = false; soportesEnMemoria.rutFechaExp = '';
           lblInfo.textContent = 'Solo se aceptan archivos PDF oficiales del RUT (DIAN).';
-          marcarErrorSoporte('rut', `El archivo "<strong>${file.name}</strong>" no corresponde a un RUT de la DIAN. Por favor selecciona el PDF oficial descargado del portal MUISCA / DIAN.`);
+          marcarErrorSoporte('rut', `El archivo "<strong>${file.name}</strong>" no corresponde a un RUT de la DIAN.`);
           return;
         }
-        soportesEnMemoria.rutBase64 = await fileToBase64(file); soportesEnMemoria.rutNombre = file.name; soportesEnMemoria.rutValido = true;
+        const fechaExp = extraerFechaGeneracionRUT(textoLimpio);
+        const diasAntiguedad = calcularDiasDesde(fechaExp);
+        const vencido = diasAntiguedad !== null && diasAntiguedad > 90;
+
+        soportesEnMemoria.rutBase64 = await fileToBase64(file);
+        soportesEnMemoria.rutNombre = file.name;
+        soportesEnMemoria.rutValido = true;
+        soportesEnMemoria.rutFechaExp = fechaExp || new Date().toISOString().slice(0, 10);
+
         const mNit = textoLimpio.match(/\b(\d{7,10})\s*[-–]?\s*(\d)\b/); if (mNit) state.tributario.nit = `${mNit[1]}-${mNit[2]}`;
         const ciius = [...new Set((textoLimpio.match(/\b(7310|7420|5911|5912|5913|5914|900[1-9]|7410|7490|6201|8559)\b/g) || []))]; if (ciius.length > 0) state.tributario.ciiu = ciius.join(' / ');
         const resp = [];
@@ -870,9 +918,14 @@
         if (mEmail || mTel) { const nc = [mEmail ? mEmail[0].toLowerCase() : '', mTel ? `+57 ${mTel[1]}` : ''].filter(Boolean).join(' · '); if (nc) { state.emisorCobro.contacto = nc; document.getElementById('cc-emisor-contacto').value = nc; resaltarCampoAuto('cc-emisor-contacto'); } }
         if (/BOGOT[ÁA]/i.test(textoLimpio)) { state.emisorCobro.ciudad = 'Bogotá D.C.'; document.getElementById('cc-ciudad').value = 'Bogotá D.C.'; resaltarCampoAuto('cc-ciudad'); }
         save(); actualizarEncabezadosTributarios(); renderizarCuentaCobro(); renderizarProforma();
-        document.getElementById('box-soporte-rut').classList.add('box-ok'); badge.className = 'badge badge-ok'; badge.textContent = '✓ RUT Verificado'; lblInfo.textContent = `Documento válido: ${file.name}`;
+
+        document.getElementById('box-soporte-rut').classList.add(vencido ? 'box-error' : 'box-ok');
+        badge.className = `badge ${vencido ? 'badge-warn' : 'badge-ok'}`;
+        badge.textContent = vencido ? `⚠ Desactualizado (${diasAntiguedad}d)` : '✓ RUT Verificado';
+        lblInfo.textContent = `Documento válido: ${file.name}`;
         summaryBox.style.display = 'block';
-        summaryBox.innerHTML = `<strong>✓ RUT DIAN verificado y aplicado:</strong><br>• NIT: <strong>${state.tributario.nit}</strong> · CIIU: <strong>${state.tributario.ciiu}</strong><br>• Régimen: <strong>${state.tributario.regimen}</strong><br>• Resp.: ${state.tributario.responsabilidades.join(' | ')}`;
+        const txtFecha = fechaExp ? `${fechaExp} (hace ${diasAntiguedad} días)` : 'No detectada en texto (usando fecha hoy)';
+        summaryBox.innerHTML = `<strong>${vencido ? '⚠ RUT antiguo (recomendado descargar copia reciente):' : '✓ RUT DIAN verificado y vigente:'}</strong><br>• Expedición PDF: <strong>${txtFecha}</strong><br>• NIT: <strong>${state.tributario.nit}</strong> · CIIU: <strong>${state.tributario.ciiu}</strong><br>• Régimen: <strong>${state.tributario.regimen}</strong>`;
       } catch { soportesEnMemoria.rutValido = false; marcarErrorSoporte('rut', 'No se pudo leer el contenido del PDF.'); }
     }
 
@@ -880,7 +933,7 @@
       const file = event.target.files[0]; if (!file) return;
       limpiarEstadoSoporte('banco');
       const lblInfo = document.getElementById('lbl-banco-info'), badge = document.getElementById('badge-banco-estado'), summaryBox = document.getElementById('banco-parsed-summary');
-      lblInfo.textContent = 'Verificando certificación bancaria...';
+      lblInfo.textContent = 'Verificando certificación bancaria y fecha de expedición...';
       try {
         const texto = await extraerTextoPDF(file);
         const esRut = /(registro\s+[uú]nico\s+tributario|direcci[oó]n\s+de\s+impuestos\s+y\s+aduanas\s+nacionales)/i.test(texto);
@@ -889,12 +942,20 @@
         let bancoDetectado = ''; for (const b of bancos) { if (b.regex.test(texto)) { bancoDetectado = b.nombre; break; } }
         const tieneTerminos = /(certifica|certificaci[oó]n|cuenta\s+de\s+ahorros|cuenta\s+corriente|producto|titular|estado\s+activ[ao]|superintendencia\s+financiera)/i.test(texto);
         if (!texto || esRut || esPila || (!bancoDetectado && !tieneTerminos)) {
-          soportesEnMemoria.bancoBase64 = ''; soportesEnMemoria.bancoNombre = ''; soportesEnMemoria.bancoValido = false;
+          soportesEnMemoria.bancoBase64 = ''; soportesEnMemoria.bancoNombre = ''; soportesEnMemoria.bancoValido = false; soportesEnMemoria.bancoFechaExp = '';
           lblInfo.textContent = 'Solo se aceptan certificaciones bancarias en PDF.';
-          marcarErrorSoporte('banco', `El archivo "<strong>${file.name}</strong>" no parece ser una certificación bancaria válida. Sube el certificado expedido por tu banco o billetera.`);
+          marcarErrorSoporte('banco', `El archivo "<strong>${file.name}</strong>" no parece ser una certificación bancaria válida.`);
           return;
         }
-        soportesEnMemoria.bancoBase64 = await fileToBase64(file); soportesEnMemoria.bancoNombre = file.name; soportesEnMemoria.bancoValido = true;
+        const fechaExp = extraerFechaExpedicionBanco(texto);
+        const diasAntiguedad = calcularDiasDesde(fechaExp);
+        const vencido = diasAntiguedad !== null && diasAntiguedad > 30;
+
+        soportesEnMemoria.bancoBase64 = await fileToBase64(file);
+        soportesEnMemoria.bancoNombre = file.name;
+        soportesEnMemoria.bancoValido = true;
+        soportesEnMemoria.bancoFechaExp = fechaExp || new Date().toISOString().slice(0, 10);
+
         let tipoDetectado = /NEQUI|BRE-B|LLAVE/i.test(texto) || bancoDetectado === 'Nequi' || bancoDetectado === 'Daviplata' ? 'Nequi / Bre-B' : (/CORRIENTE/i.test(texto) ? 'Corriente' : (/AHORROS?/i.test(texto) ? 'Ahorros' : ''));
         const nitSinDv = (state.tributario.nit || '1083008440').split('-')[0];
         let cuentaDetectada = '';
@@ -907,9 +968,14 @@
         if (tipoDetectado) { document.getElementById('cc-tipo-cuenta').value = state.emisorCobro.tipoCuenta = tipoDetectado; resaltarCampoAuto('cc-tipo-cuenta'); }
         if (cuentaDetectada) { document.getElementById('cc-num-cuenta').value = state.emisorCobro.numCuenta = cuentaDetectada; resaltarCampoAuto('cc-num-cuenta'); }
         save(); renderizarCuentaCobro();
-        document.getElementById('box-soporte-banco').classList.add('box-ok'); badge.className = 'badge badge-ok'; badge.textContent = '✓ Banco Verificado'; lblInfo.textContent = `Documento válido: ${file.name}`;
+
+        document.getElementById('box-soporte-banco').classList.add(vencido ? 'box-error' : 'box-ok');
+        badge.className = `badge ${vencido ? 'badge-warn' : 'badge-ok'}`;
+        badge.textContent = vencido ? `⚠ Vencida (${diasAntiguedad}d)` : '✓ Banco Verificado';
+        lblInfo.textContent = `Documento válido: ${file.name}`;
         summaryBox.style.display = 'block';
-        summaryBox.innerHTML = `<strong>✓ Certificación bancaria aplicada en Cuenta de Cobro:</strong><br>• Entidad: <strong>${bancoDetectado || document.getElementById('cc-banco').value}</strong> · Tipo: <strong>${tipoDetectado || document.getElementById('cc-tipo-cuenta').value}</strong><br>• Cuenta: <strong>${cuentaDetectada || 'No detectada (revisar campo abajo)'}</strong>`;
+        const txtFecha = fechaExp ? `${fechaExp} (hace ${diasAntiguedad} días)` : 'No detectada en texto (usando fecha hoy)';
+        summaryBox.innerHTML = `<strong>${vencido ? '⚠ Certificación vencida (>30 días, descarga una nueva):' : '✓ Certificación bancaria vigente:'}</strong><br>• Expedición: <strong>${txtFecha}</strong><br>• Entidad: <strong>${bancoDetectado || document.getElementById('cc-banco').value}</strong> · Tipo: <strong>${tipoDetectado || document.getElementById('cc-tipo-cuenta').value}</strong><br>• Cuenta: <strong>${cuentaDetectada || 'No detectada'}</strong>`;
       } catch { soportesEnMemoria.bancoValido = false; marcarErrorSoporte('banco', 'Error al leer el PDF bancario.'); }
     }
 
@@ -925,7 +991,7 @@
         if (!texto || esRut || !tieneMarcadorPila) {
           soportesEnMemoria.pilaBase64 = ''; soportesEnMemoria.pilaNombre = ''; soportesEnMemoria.pilaValido = false; soportesEnMemoria.pilaPeriodo = ''; soportesEnMemoria.pilaNumero = ''; soportesEnMemoria.pilaOperador = '';
           lblInfo.textContent = 'Solo se aceptan planillas PILA o comprobantes de seguridad social en PDF.';
-          marcarErrorSoporte('pila', `El archivo "<strong>${file.name}</strong>" no corresponde a una Planilla de Seguridad Social (PILA). Sube el soporte descargado de SOI, Mi Planilla, Aportes en Línea o Asopagos.`);
+          marcarErrorSoporte('pila', `El archivo "<strong>${file.name}</strong>" no corresponde a una Planilla de Seguridad Social (PILA).`);
           renderizarCuentaCobro();
           return;
         }
@@ -944,7 +1010,27 @@
       if (!soportesEnMemoria.rutValido && !soportesEnMemoria.bancoValido && !soportesEnMemoria.pilaValido) return alert('Carga al menos un soporte válido antes de subir a Drive.');
       if (!state.sheetsUrl) return alert('Configura primero la URL de Google Sheets.');
       try {
-        await fetch(state.sheetsUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'SUBIR_SOPORTES', datos: { fechaCarga: new Date().toISOString().slice(0, 10), rutBase64: soportesEnMemoria.rutValido ? soportesEnMemoria.rutBase64 : '', rutNombre: soportesEnMemoria.rutValido ? soportesEnMemoria.rutNombre : '', bancoBase64: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoBase64 : '', bancoNombre: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoNombre : '', pilaBase64: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaBase64 : '', pilaNombre: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaNombre : '', pilaPeriodo: soportesEnMemoria.pilaPeriodo, pilaNumero: soportesEnMemoria.pilaNumero, tributario: state.tributario, emisorCobro: state.emisorCobro } }) });
+        await fetch(state.sheetsUrl, {
+          method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tipo: 'SUBIR_SOPORTES',
+            datos: {
+              fechaCarga: new Date().toISOString().slice(0, 10),
+              rutBase64: soportesEnMemoria.rutValido ? soportesEnMemoria.rutBase64 : '',
+              rutNombre: soportesEnMemoria.rutValido ? soportesEnMemoria.rutNombre : '',
+              rutFechaExp: soportesEnMemoria.rutFechaExp || '',
+              bancoBase64: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoBase64 : '',
+              bancoNombre: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoNombre : '',
+              bancoFechaExp: soportesEnMemoria.bancoFechaExp || '',
+              pilaBase64: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaBase64 : '',
+              pilaNombre: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaNombre : '',
+              pilaPeriodo: soportesEnMemoria.pilaPeriodo,
+              pilaNumero: soportesEnMemoria.pilaNumero,
+              tributario: state.tributario,
+              emisorCobro: state.emisorCobro
+            }
+          })
+        });
         alert('✓ Soportes verificados enviados a Google Drive y fechas actualizadas en Sheets.');
         setTimeout(() => sincronizarDesdeSheets(), 2000);
       } catch { alert('Error enviando los archivos a Google Drive.'); }
@@ -1007,10 +1093,52 @@
     async function guardarCuentaCobroEnSheets() {
       const numCC = document.getElementById('cc-numero').value.trim(), cliNombre = document.getElementById('cc-cli-nombre').value.trim(), concepto = document.getElementById('cc-concepto').value.trim(), t = calcularTotalesCuentaCobro();
       if (!cliNombre || t.subtotal <= 0) return alert('Ingresa al menos el nombre del cliente y un valor mayor a $0.');
-      const payloadCobro = { numeroCC: numCC || 'CC-14', fechaEmision: document.getElementById('cc-fecha').value || new Date().toISOString().slice(0, 10), ciudad: document.getElementById('cc-ciudad').value.trim() || 'Bogotá D.C.', cotizacionRef: document.getElementById('cc-cot-ref').value.trim(), clienteNombre: cliNombre, clienteTipoDoc: document.getElementById('cc-cli-tipodoc').value, clienteDoc: document.getElementById('cc-cli-doc').value.trim(), clienteDir: document.getElementById('cc-cli-dir').value.trim(), clienteEmail: document.getElementById('cc-cli-email').value.trim(), clienteTel: document.getElementById('cc-cli-tel').value.trim(), concepto, subtotal: t.subtotal, descuento: t.descuento, retefuente: t.valRf, reteica: t.valIca, netoRecibir: t.netoRecibir, banco: document.getElementById('cc-banco').value.trim(), tipoCuenta: document.getElementById('cc-tipo-cuenta').value, numCuenta: document.getElementById('cc-num-cuenta').value.trim(), estado: 'Emitida', rutBase64: soportesEnMemoria.rutValido ? soportesEnMemoria.rutBase64 : '', rutNombre: soportesEnMemoria.rutValido ? soportesEnMemoria.rutNombre : '', bancoBase64: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoBase64 : '', bancoNombre: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoNombre : '', pilaBase64: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaBase64 : '', pilaNombre: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaNombre : '', pilaPeriodo: soportesEnMemoria.pilaPeriodo, pilaNumero: soportesEnMemoria.pilaNumero, tributario: state.tributario, emisorCobro: state.emisorCobro };
-      const matchNum = numCC.match(/(\d+)$/); if (matchNum && parseInt(matchNum[1], 10) >= (state.emisorCobro.ultimoConsecutivo || 13)) { state.emisorCobro.ultimoConsecutivo = parseInt(matchNum[1], 10); save(); }
+      const payloadCobro = {
+        numeroCC: numCC || 'CC-14',
+        fechaEmision: document.getElementById('cc-fecha').value || new Date().toISOString().slice(0, 10),
+        ciudad: document.getElementById('cc-ciudad').value.trim() || 'Bogotá D.C.',
+        cotizacionRef: document.getElementById('cc-cot-ref').value.trim(),
+        clienteNombre: cliNombre,
+        clienteTipoDoc: document.getElementById('cc-cli-tipodoc').value,
+        clienteDoc: document.getElementById('cc-cli-doc').value.trim(),
+        clienteDir: document.getElementById('cc-cli-dir').value.trim(),
+        clienteEmail: document.getElementById('cc-cli-email').value.trim(),
+        clienteTel: document.getElementById('cc-cli-tel').value.trim(),
+        concepto,
+        subtotal: t.subtotal,
+        descuento: t.descuento,
+        retefuente: t.valRf,
+        reteica: t.valIca,
+        netoRecibir: t.netoRecibir,
+        banco: document.getElementById('cc-banco').value.trim(),
+        tipoCuenta: document.getElementById('cc-tipo-cuenta').value,
+        numCuenta: document.getElementById('cc-num-cuenta').value.trim(),
+        estado: 'Emitida',
+        rutBase64: soportesEnMemoria.rutValido ? soportesEnMemoria.rutBase64 : '',
+        rutNombre: soportesEnMemoria.rutValido ? soportesEnMemoria.rutNombre : '',
+        rutFechaExp: soportesEnMemoria.rutFechaExp || '',
+        bancoBase64: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoBase64 : '',
+        bancoNombre: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoNombre : '',
+        bancoFechaExp: soportesEnMemoria.bancoFechaExp || '',
+        pilaBase64: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaBase64 : '',
+        pilaNombre: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaNombre : '',
+        pilaPeriodo: soportesEnMemoria.pilaPeriodo,
+        pilaNumero: soportesEnMemoria.pilaNumero,
+        tributario: state.tributario,
+        emisorCobro: state.emisorCobro
+      };
+      const matchNum = numCC.match(/(\d+)$/);
+      if (matchNum && parseInt(matchNum[1], 10) >= (state.emisorCobro.ultimoConsecutivo || 13)) {
+        state.emisorCobro.ultimoConsecutivo = parseInt(matchNum[1], 10);
+        save();
+        document.getElementById('cc-numero').value = `CC-${state.emisorCobro.ultimoConsecutivo + 1}`;
+        renderizarCuentaCobro();
+      }
       if (!state.sheetsUrl) return alert(`Cuenta de Cobro ${payloadCobro.numeroCC} lista localmente.`);
-      try { await fetch(state.sheetsUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'GUARDAR_CUENTA_COBRO', datos: payloadCobro }) }); alert(`✓ Cuenta de Cobro ${payloadCobro.numeroCC} y soportes verificados enviados a Google Sheets y Drive.`); } catch { alert('No se pudo conectar con Google Sheets.'); }
+      try {
+        await fetch(state.sheetsUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'GUARDAR_CUENTA_COBRO', datos: payloadCobro }) });
+        alert(`✓ Cuenta de Cobro ${payloadCobro.numeroCC} y soportes verificados enviados a Google Sheets y Drive.`);
+      } catch { alert('No se pudo conectar con Google Sheets.'); }
     }
 
     async function descargarCuentaCobroConAnexos() {
@@ -1123,12 +1251,12 @@
               const [tipoDoc, nombreArc, fechaCargaRaw, detalle, , estadoAlerta] = s;
               if (!tipoDoc) return;
               if (String(estadoAlerta || '').includes('⚠')) {
-                alertasLocales.push(`• <strong>${tipoDoc}</strong>: ${estadoAlerta} (Última carga: ${String(fechaCargaRaw).slice(0, 10)})`);
+                alertasLocales.push(`• <strong>${tipoDoc}</strong>: ${estadoAlerta} (Fecha doc: ${String(fechaCargaRaw).slice(0, 10)})`);
               } else if (tipoDoc === 'Planilla Seguridad Social (PILA)' && !String(detalle || '').includes(mesActual)) {
                 alertasLocales.push(`• <strong>${tipoDoc}</strong>: El periodo registrado (${detalle}) no corresponde al mes actual (${mesActual}).`);
               } else if (tipoDoc === 'Certificación Bancaria' && fechaCargaRaw) {
                 const dias = Math.floor((hoy - new Date(fechaCargaRaw)) / (1000 * 60 * 60 * 24));
-                if (dias >= 30) alertasLocales.push(`• <strong>${tipoDoc}</strong>: Tiene ${dias} días desde su carga (${nombreArc}).`);
+                if (dias >= 30) alertasLocales.push(`• <strong>${tipoDoc}</strong>: Tiene ${dias} días desde su expedición (${nombreArc}).`);
               }
             });
             const boxAlerta = document.getElementById('alerta-vigencia-soportes');
