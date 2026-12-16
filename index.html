@@ -51,8 +51,9 @@
 
     .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .field label { font-size: 0.78rem; color: var(--text-muted); font-family: 'DM Mono', monospace; }
-    input, select { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 10px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.92rem; width: 100%; min-width: 0; outline: none; }
-    input:focus, select:focus { border-color: var(--accent); }
+    input, select, textarea { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 10px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.92rem; width: 100%; min-width: 0; outline: none; }
+    textarea { font-family: 'DM Sans', sans-serif; resize: vertical; min-height: 76px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     input[type="file"] { padding: 7px; font-size: 0.82rem; cursor: pointer; }
 
     .btn { background: var(--accent); color: #0a0a08; border: none; padding: 10px 18px; border-radius: 5px; font-family: 'DM Mono', monospace; font-weight: 500; font-size: 0.85rem; cursor: pointer; transition: 0.2s; white-space: nowrap; }
@@ -101,6 +102,13 @@
     .card-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
     .card-actions-flex { display: flex; gap: 10px; flex-wrap: wrap; }
 
+    .cc-mode-switch { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .cc-mode-btn { flex: 1; min-width: 220px; background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); padding: 12px 16px; border-radius: 6px; cursor: pointer; text-align: left; transition: 0.2s; }
+    .cc-mode-btn strong { display: block; font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--text); margin-bottom: 2px; }
+    .cc-mode-btn span { font-size: 0.78rem; }
+    .cc-mode-btn.active { border-color: var(--accent); background: rgba(201, 168, 76, 0.1); }
+    .cc-mode-btn.active strong { color: var(--accent2); }
+
     .proforma-box { background: #ffffff; color: #141412; padding: 40px; border-radius: 6px; font-family: 'DM Sans', sans-serif; width: 100%; overflow-x: auto; }
     .proforma-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #141412; padding-bottom: 20px; margin-bottom: 24px; gap: 20px; flex-wrap: wrap; }
     .proforma-brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -116,6 +124,11 @@
     .proforma-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.92rem; gap: 12px; }
     .proforma-row.discount { color: #2b7a52; font-weight: 500; }
     .proforma-row.grand { border-top: 2px solid #141412; margin-top: 8px; padding-top: 10px; font-weight: 700; font-size: 1.15rem; }
+
+    .cc-legal-box { background: #f8f7f3; border: 1px solid #dcd9d0; border-radius: 6px; padding: 16px; margin-top: 20px; font-size: 0.84rem; color: #2c2c28; line-height: 1.55; }
+    .cc-bank-box { background: #f2f5f3; border-left: 4px solid #2b7a52; padding: 14px 16px; margin-top: 16px; font-size: 0.88rem; color: #141412; }
+    .cc-sign-area { margin-top: 48px; display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+    .cc-sign-line { border-top: 1px solid #141412; padding-top: 8px; min-width: 240px; font-size: 0.86rem; }
 
     @media (max-width: 960px) {
       .form-grid-modulos, .form-grid-externos, .form-grid-aprendizaje, .form-grid-sheets { grid-template-columns: repeat(2, 1fr); }
@@ -148,8 +161,10 @@
     @media print {
       body { background: #ffffff; padding: 0; }
       body * { visibility: hidden; }
-      #zona-proforma, #zona-proforma * { visibility: visible; }
-      #zona-proforma { position: absolute; left: 0; top: 0; width: 100%; padding: 10px 20px; border-radius: 0; overflow: visible; }
+      body.print-cc #zona-cuenta-cobro, body.print-cc #zona-cuenta-cobro * { visibility: visible; }
+      body.print-cc #zona-cuenta-cobro { position: absolute; left: 0; top: 0; width: 100%; padding: 10px 20px; border-radius: 0; overflow: visible; }
+      body:not(.print-cc) #zona-proforma, body:not(.print-cc) #zona-proforma * { visibility: visible; }
+      body:not(.print-cc) #zona-proforma { position: absolute; left: 0; top: 0; width: 100%; padding: 10px 20px; border-radius: 0; overflow: visible; }
     }
   </style>
 </head>
@@ -177,10 +192,11 @@
       <button class="tab-btn active" id="nav-tab-cotizador" onclick="abrirTab('tab-cotizador', this)">1. Cotizador Modular</button>
       <button class="tab-btn" id="nav-tab-proforma" onclick="abrirTab('tab-proforma', this)">2. Proforma & PDF</button>
       <button class="tab-btn" id="nav-tab-historial" onclick="abrirTab('tab-historial', this)">3. Historial Cotizaciones</button>
-      <button class="tab-btn" id="nav-tab-finanzas" onclick="abrirTab('tab-finanzas', this)">4. Finanzas & Equipos</button>
-      <button class="tab-btn" id="nav-tab-tributario" onclick="abrirTab('tab-tributario', this)">5. Tributario (RUT)</button>
-      <button class="tab-btn" id="nav-tab-aprendizaje" onclick="abrirTab('tab-aprendizaje', this)">6. Calibración Real</button>
-      <button class="tab-btn" id="nav-tab-sheets" onclick="abrirTab('tab-sheets', this)">7. Conexión Sheets</button>
+      <button class="tab-btn" id="nav-tab-cobros" onclick="abrirTab('tab-cobros', this)">4. Cuentas de Cobro</button>
+      <button class="tab-btn" id="nav-tab-finanzas" onclick="abrirTab('tab-finanzas', this)">5. Finanzas & Equipos</button>
+      <button class="tab-btn" id="nav-tab-tributario" onclick="abrirTab('tab-tributario', this)">6. Tributario (RUT)</button>
+      <button class="tab-btn" id="nav-tab-aprendizaje" onclick="abrirTab('tab-aprendizaje', this)">7. Calibración Real</button>
+      <button class="tab-btn" id="nav-tab-sheets" onclick="abrirTab('tab-sheets', this)">8. Conexión Sheets</button>
     </nav>
 
     <!-- TAB 1: COTIZADOR MODULAR -->
@@ -340,7 +356,7 @@
               </select>
             </div>
           </div>
-          <button class="btn" onclick="window.print()" style="width: auto;">Imprimir / Guardar PDF</button>
+          <button class="btn" onclick="imprimirProforma()" style="width: auto;">Imprimir / Guardar PDF</button>
         </div>
       </div>
 
@@ -353,7 +369,7 @@
         <div class="card-header-flex">
           <div>
             <h2>Historial y Control de Estados CRM</h2>
-            <p class="desc" style="margin-bottom: 0;">Usa <strong>📂 Cargar</strong> para reabrir cualquier propuesta en el cotizador y cerrarla con el paquete ganador.</p>
+            <p class="desc" style="margin-bottom: 0;">Usa <strong>📂 Cargar</strong> para reabrir cualquier propuesta en el cotizador o <strong>💳 Cobrar</strong> para llevarla directo a Cuenta de Cobro.</p>
           </div>
           <div class="card-actions-flex" style="align-items: center;">
             <span id="hist-sync-msg" style="font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--green);"></span>
@@ -414,7 +430,166 @@
       </div>
     </section>
 
-    <!-- TAB 4: FINANZAS Y EQUIPOS -->
+    <!-- TAB 4: CUENTAS DE COBRO -->
+    <section id="tab-cobros" class="tab-panel">
+      <div class="card">
+        <div class="card-header-flex">
+          <div>
+            <h2>Generador de Cuentas de Cobro</h2>
+            <p class="desc" style="margin-bottom: 0;">Elige si quieres generar el cobro desde una cotización del historial o crearlo directamente desde cero.</p>
+          </div>
+          <div class="card-actions-flex">
+            <button class="btn" onclick="guardarCuentaCobroEnSheets()">☁ Guardar en Google Sheets</button>
+            <button class="btn btn-ghost" onclick="imprimirCuentaCobro()">🖨 Imprimir / Guardar PDF</button>
+          </div>
+        </div>
+
+        <!-- Selector de modalidad -->
+        <div class="cc-mode-switch" style="margin-top: 14px;">
+          <div class="cc-mode-btn active" id="btn-cc-modo-directa" onclick="cambiarModoCuentaCobro('directa')">
+            <strong>1. Cuenta de Cobro Directa (Libre)</strong>
+            <span>Crear cobro desde cero sin cotización previa (asesorías, clases, extras).</span>
+          </div>
+          <div class="cc-mode-btn" id="btn-cc-modo-cotizacion" onclick="cambiarModoCuentaCobro('cotizacion')">
+            <strong>2. Importar desde Cotización</strong>
+            <span>Traer cliente, concepto y valor desde el historial de cotizaciones.</span>
+          </div>
+        </div>
+
+        <!-- Selector de cotización (visible en modalidad importación) -->
+        <div id="cc-import-bar" class="mode-bar" style="display: none;">
+          <div class="field" style="flex: 2; min-width: 240px;">
+            <label>Seleccionar Cotización del Historial</label>
+            <select id="cc-select-cotizacion" onchange="importarCotizacionACobro()">
+              <option value="">-- Selecciona una cotización --</option>
+            </select>
+          </div>
+          <div class="field" style="flex: 1; min-width: 180px;">
+            <label>Porcentaje a Cobrar</label>
+            <select id="cc-porcentaje-cobro" onchange="importarCotizacionACobro()">
+              <option value="100" selected>100% (Pago Total)</option>
+              <option value="50">50% (Anticipo / Saldo)</option>
+              <option value="30">30% (Cuota Inicial)</option>
+              <option value="70">70% (Saldo Final)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Datos de control y emisor -->
+        <div class="grid" style="margin-top: 10px;">
+          <div class="field">
+            <label>Consecutivo Cuenta de Cobro</label>
+            <input type="text" id="cc-numero" value="CC-14" oninput="renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Fecha de Emisión</label>
+            <input type="date" id="cc-fecha" onchange="renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Ciudad de Expedición</label>
+            <input type="text" id="cc-ciudad" value="Bogotá D.C." oninput="renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Cotización Asociada (Opcional)</label>
+            <input type="text" id="cc-cot-ref" placeholder="Ninguna (Cobro Directo)" oninput="renderizarCuentaCobro()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Datos del Pagador / Cliente -->
+      <div class="card">
+        <h2>Datos del Cliente / Pagador (DEBE A)</h2>
+        <div class="grid">
+          <div class="field">
+            <label>Nombre o Razón Social del Cliente</label>
+            <input type="text" id="cc-cli-nombre" placeholder="Ej. Empresa Cliente S.A.S." oninput="renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Tipo de Documento</label>
+            <select id="cc-cli-tipodoc" onchange="renderizarCuentaCobro()">
+              <option value="NIT" selected>NIT</option>
+              <option value="CC">Cédula de Ciudadanía (CC)</option>
+              <option value="CE">Cédula de Extranjería (CE)</option>
+              <option value="PAS">Pasaporte / ID Extranjero</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Número de NIT / Documento</label>
+            <input type="text" id="cc-cli-doc" placeholder="Ej. 900.123.456-7" oninput="renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Ciudad / Dirección Cliente</label>
+            <input type="text" id="cc-cli-dir" placeholder="Ej. Bogotá D.C." oninput="renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Correo Electrónico</label>
+            <input type="email" id="cc-cli-email" placeholder="contabilidad@cliente.com" oninput="renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Teléfono / Contacto</label>
+            <input type="text" id="cc-cli-tel" placeholder="Ej. +57 300 000 0000" oninput="renderizarCuentaCobro()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Concepto, Valores y Retenciones -->
+      <div class="card">
+        <h2>Detalle del Servicio, Valores y Medio de Pago</h2>
+        <div class="field" style="margin-bottom: 14px;">
+          <label>Concepto Detallado del Servicio Prestado</label>
+          <textarea id="cc-concepto" placeholder="Describe los servicios prestados, entregables o periodo de ejecución..." oninput="renderizarCuentaCobro()"></textarea>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Subtotal Servicios (COP)</label>
+            <input type="number" id="cc-subtotal" value="0" min="0" oninput="renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Descuento Aplicado (COP)</label>
+            <input type="number" id="cc-descuento" value="0" min="0" oninput="renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Retefuente que practica el cliente (%)</label>
+            <input type="number" step="0.1" id="cc-rf-pct" value="0" min="0" oninput="renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>ReteICA que practica el cliente (%)</label>
+            <input type="number" step="0.001" id="cc-ica-pct" value="0" min="0" oninput="renderizarCuentaCobro()">
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 14px;">
+          <div class="field">
+            <label>Banco / Entidad Financiera</label>
+            <input type="text" id="cc-banco" value="Bancolombia" oninput="guardarEmisorLocal(); renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Tipo de Cuenta</label>
+            <select id="cc-tipo-cuenta" onchange="guardarEmisorLocal(); renderizarCuentaCobro()">
+              <option value="Ahorros" selected>Cuenta de Ahorros</option>
+              <option value="Corriente">Cuenta Corriente</option>
+              <option value="Nequi / Bre-B">Nequi / Llave Bre-B</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Número de Cuenta / Llave</label>
+            <input type="text" id="cc-num-cuenta" placeholder="Ej. 123-456789-00" oninput="guardarEmisorLocal(); renderizarCuentaCobro()">
+          </div>
+          <div class="field">
+            <label>Correo / Teléfono del Emisor (Tú)</label>
+            <input type="text" id="cc-emisor-contacto" value="cristian@ibamen.com · +57 300 000 0000" oninput="guardarEmisorLocal(); renderizarCuentaCobro()">
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpis-cuenta-cobro"></div>
+      </div>
+
+      <!-- Vista Previa Documento Formal Cuenta de Cobro -->
+      <div id="zona-cuenta-cobro" class="proforma-box"></div>
+    </section>
+
+    <!-- TAB 5: FINANZAS Y EQUIPOS -->
     <section id="tab-finanzas" class="tab-panel">
       <div class="card">
         <h2>Estructura Financiera Base, Margen Comercial y Tarifa Piso</h2>
@@ -447,7 +622,7 @@
       </div>
     </section>
 
-    <!-- TAB 5: TRIBUTARIO CALIBRADO CON RUT -->
+    <!-- TAB 6: TRIBUTARIO CALIBRADO CON RUT -->
     <section id="tab-tributario" class="tab-panel">
       <div class="card">
         <h2>Perfil Tributario (RUT: 1083008440-7 · CIIU 7310 / 7420)</h2>
@@ -475,7 +650,7 @@
       </div>
     </section>
 
-    <!-- TAB 6: APRENDIZAJE -->
+    <!-- TAB 7: APRENDIZAJE -->
     <section id="tab-aprendizaje" class="tab-panel">
       <div class="card">
         <h2>Registro de Tiempos Reales vs. Estimados</h2>
@@ -499,7 +674,7 @@
       </div>
     </section>
 
-    <!-- TAB 7: CONEXIÓN GOOGLE SHEETS -->
+    <!-- TAB 8: CONEXIÓN GOOGLE SHEETS -->
     <section id="tab-sheets" class="tab-panel">
       <div class="card">
         <h2>Sincronización Bidireccional con Google Sheets</h2>
@@ -632,6 +807,13 @@
       historialCotizaciones: [],
       borradoresGuardados: {},
       ultimaCotizacionId: '',
+      emisorCobro: {
+        banco: 'Bancolombia',
+        tipoCuenta: 'Ahorros',
+        numCuenta: '',
+        contacto: 'cristian@ibamen.com · +57 300 000 0000',
+        ultimoConsecutivo: 13
+      },
       aprendizaje: {},
       sheetsUrl: DEFAULT_SHEETS_URL,
       trm: 4250
@@ -642,6 +824,15 @@
     if (!state.clienteActual) state.clienteActual = { nombre: 'Cliente Comercial', empresa: 'Marca S.A.S.' };
     if (!Array.isArray(state.historialCotizaciones)) state.historialCotizaciones = [];
     if (!state.borradoresGuardados) state.borradoresGuardados = {};
+    if (!state.emisorCobro) {
+      state.emisorCobro = {
+        banco: 'Bancolombia',
+        tipoCuenta: 'Ahorros',
+        numCuenta: '',
+        contacto: 'cristian@ibamen.com · +57 300 000 0000',
+        ultimoConsecutivo: 13
+      };
+    }
     if (state.finanzas.margen === undefined) state.finanzas.margen = 20;
     if (!state.modoCotizacion) state.modoCotizacion = 'unificada';
     if (!state.descOverride) state.descOverride = 'auto';
@@ -664,7 +855,6 @@
       renderizarProforma();
     }
 
-    // Calcula el siguiente consecutivo basándose únicamente en el máximo existente en el historial
     function obtenerSiguienteConsecutivoNumerico() {
       let maxNum = 0;
       state.historialCotizaciones.forEach(c => {
@@ -705,6 +895,7 @@
       state.marca.nombre = document.getElementById('brand-nombre').value.trim() || 'Cristian iBamen';
       save();
       renderizarProforma();
+      renderizarCuentaCobro();
     }
 
     function cargarLogoArchivo(event) {
@@ -716,6 +907,7 @@
         document.getElementById('brand-logo-url').value = '';
         save();
         renderizarProforma();
+        renderizarCuentaCobro();
       };
       reader.readAsDataURL(file);
     }
@@ -725,6 +917,7 @@
       state.marca.logoData = url;
       save();
       renderizarProforma();
+      renderizarCuentaCobro();
     }
 
     function quitarLogo() {
@@ -733,6 +926,7 @@
       document.getElementById('brand-logo-url').value = '';
       save();
       renderizarProforma();
+      renderizarCuentaCobro();
     }
 
     function formatMoney(cop) {
@@ -741,6 +935,10 @@
         return '$' + (cop / state.trm).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
       }
       return '$' + Math.round(cop).toLocaleString('es-CO') + ' COP';
+    }
+
+    function formatCOP(val) {
+      return '$' + Math.round(Number(val) || 0).toLocaleString('es-CO') + ' COP';
     }
 
     async function cargarTRM() {
@@ -781,6 +979,20 @@
       if (btn) btn.classList.add('active');
       if (id === 'tab-proforma') renderizarProforma();
       if (id === 'tab-historial') renderizarHistorial();
+      if (id === 'tab-cobros') {
+        actualizarSelectorCotizacionesCobro();
+        renderizarCuentaCobro();
+      }
+    }
+
+    function imprimirProforma() {
+      document.body.classList.remove('print-cc');
+      window.print();
+    }
+
+    function imprimirCuentaCobro() {
+      document.body.classList.add('print-cc');
+      window.print();
     }
 
     function cargarSelectsCatalogo() {
@@ -898,6 +1110,14 @@
       renderizarCotizacion();
       renderizarProforma();
       abrirTab('tab-cotizador', document.getElementById('nav-tab-cotizador'));
+    }
+
+    function llevarCotizacionACobro(idCot) {
+      abrirTab('tab-cobros', document.getElementById('nav-tab-cobros'));
+      cambiarModoCuentaCobro('cotizacion');
+      const sel = document.getElementById('cc-select-cotizacion');
+      sel.value = idCot;
+      importarCotizacionACobro();
     }
 
     async function eliminarCotizacionHistorial(idCot) {
@@ -1549,11 +1769,290 @@
             </td>
             <td style="white-space: nowrap;">
               <button class="btn btn-ghost btn-sm" onclick="cargarCotizacionDesdeHistorial('${c.id}')" title="Reabrir en el cotizador">📂 Cargar</button>
+              <button class="btn btn-ghost btn-sm" onclick="llevarCotizacionACobro('${c.id}')" title="Crear cuenta de cobro desde esta cotización">💳 Cobrar</button>
               <button class="btn btn-danger" onclick="eliminarCotizacionHistorial('${c.id}')" title="Eliminar cotización">🗑</button>
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    // ==========================================
+    // MÓDULO 4: CUENTAS DE COBRO
+    // ==========================================
+    function guardarEmisorLocal() {
+      state.emisorCobro.banco = document.getElementById('cc-banco').value;
+      state.emisorCobro.tipoCuenta = document.getElementById('cc-tipo-cuenta').value;
+      state.emisorCobro.numCuenta = document.getElementById('cc-num-cuenta').value;
+      state.emisorCobro.contacto = document.getElementById('cc-emisor-contacto').value;
+      save();
+    }
+
+    function cambiarModoCuentaCobro(modo) {
+      const btnDir = document.getElementById('btn-cc-modo-directa');
+      const btnCot = document.getElementById('btn-cc-modo-cotizacion');
+      const barImp = document.getElementById('cc-import-bar');
+
+      if (modo === 'cotizacion') {
+        btnCot.classList.add('active');
+        btnDir.classList.remove('active');
+        barImp.style.display = 'flex';
+        actualizarSelectorCotizacionesCobro();
+      } else {
+        btnDir.classList.add('active');
+        btnCot.classList.remove('active');
+        barImp.style.display = 'none';
+        document.getElementById('cc-cot-ref').value = '';
+      }
+      renderizarCuentaCobro();
+    }
+
+    function actualizarSelectorCotizacionesCobro() {
+      const sel = document.getElementById('cc-select-cotizacion');
+      if (!sel) return;
+      const valActual = sel.value;
+
+      const opciones = state.historialCotizaciones.slice().reverse().map(c => {
+        const tagEstado = (c.estado || '').toLowerCase() === 'aprobado' ? '★ APROBADA' : (c.estado || 'Pendiente');
+        const totCop = c.moneda === 'USD' ? Math.round((Number(c.total) || 0) * state.trm) : Math.round(Number(c.total) || 0);
+        return `<option value="${c.id}">[${tagEstado}] ${c.id} · ${c.cliente} (${c.empresa || 'N/A'}) — ${formatCOP(totCop)}</option>`;
+      }).join('');
+
+      sel.innerHTML = `<option value="">-- Selecciona una cotización del historial --</option>${opciones}`;
+      if (valActual) sel.value = valActual;
+    }
+
+    function importarCotizacionACobro() {
+      const idCot = document.getElementById('cc-select-cotizacion').value;
+      if (!idCot) return;
+
+      const cot = state.historialCotizaciones.find(c => c.id === idCot);
+      if (!cot) return;
+
+      const pct = (parseFloat(document.getElementById('cc-porcentaje-cobro').value) || 100) / 100;
+      const borrador = state.borradoresGuardados[idCot];
+
+      document.getElementById('cc-cot-ref').value = idCot;
+      const nombreClienteLimpio = (cot.empresa && cot.empresa !== 'Marca S.A.S.')
+        ? `${cot.empresa} (${cot.cliente.replace(/\s*\[Opción:.*?\]/g, '')})`
+        : cot.cliente.replace(/\s*\[Opción:.*?\]/g, '');
+      document.getElementById('cc-cli-nombre').value = nombreClienteLimpio;
+
+      let textoConcepto = `Servicios de producción audiovisual y/o fotografía según propuesta comercial ${idCot}`;
+      if (pct < 1) {
+        textoConcepto += ` (Correspondiente al ${Math.round(pct * 100)}% del valor acordado)`;
+      }
+      if (borrador && Array.isArray(borrador.itemsCotizacion) && borrador.itemsCotizacion.length > 0) {
+        const listaModulos = borrador.itemsCotizacion.map(it => `${it.mod} (×${it.cant})`).join(', ');
+        textoConcepto += `: ${listaModulos}.`;
+      } else {
+        textoConcepto += '.';
+      }
+      document.getElementById('cc-concepto').value = textoConcepto;
+
+      const baseTotalCOP = cot.moneda === 'USD'
+        ? Math.round((Number(cot.total) || 0) * state.trm)
+        : Math.round(Number(cot.total) || 0);
+
+      document.getElementById('cc-subtotal').value = Math.round(baseTotalCOP * pct);
+      document.getElementById('cc-descuento').value = 0;
+
+      renderizarCuentaCobro();
+    }
+
+    function calcularTotalesCuentaCobro() {
+      const subtotal = parseFloat(document.getElementById('cc-subtotal')?.value) || 0;
+      const descuento = parseFloat(document.getElementById('cc-descuento')?.value) || 0;
+      const rfPct = parseFloat(document.getElementById('cc-rf-pct')?.value) || 0;
+      const icaPct = parseFloat(document.getElementById('cc-ica-pct')?.value) || 0;
+
+      const baseGravable = Math.max(0, subtotal - descuento);
+      const valRf = Math.round(baseGravable * (rfPct / 100));
+      const valIca = Math.round(baseGravable * (icaPct / 100));
+      const netoRecibir = Math.max(0, baseGravable - valRf - valIca);
+
+      return { subtotal, descuento, baseGravable, rfPct, icaPct, valRf, valIca, netoRecibir };
+    }
+
+    function renderizarCuentaCobro() {
+      const zona = document.getElementById('zona-cuenta-cobro');
+      const kpiContainer = document.getElementById('kpis-cuenta-cobro');
+      if (!zona || !kpiContainer) return;
+
+      const t = calcularTotalesCuentaCobro();
+
+      kpiContainer.innerHTML = `
+        <div class="kpi">
+          <span>Base Cobro (Subtotal - Desc.)</span>
+          <strong>${formatCOP(t.baseGravable)}</strong>
+        </div>
+        <div class="kpi">
+          <span>Retefuente (${t.rfPct}%)</span>
+          <strong style="color: var(--warn);">-${formatCOP(t.valRf)}</strong>
+        </div>
+        <div class="kpi">
+          <span>ReteICA (${t.icaPct}%)</span>
+          <strong style="color: var(--warn);">-${formatCOP(t.valIca)}</strong>
+        </div>
+        <div class="kpi gold">
+          <span>Neto a Recibir en Cuenta</span>
+          <strong>${formatCOP(t.netoRecibir)}</strong>
+        </div>
+      `;
+
+      const numCC = document.getElementById('cc-numero').value.trim() || 'CC-14';
+      const fechaRaw = document.getElementById('cc-fecha').value || new Date().toISOString().slice(0, 10);
+      const ciudad = document.getElementById('cc-ciudad').value.trim() || 'Bogotá D.C.';
+      const refCot = document.getElementById('cc-cot-ref').value.trim();
+
+      const cliNombre = document.getElementById('cc-cli-nombre').value.trim() || 'NOMBRE / RAZÓN SOCIAL DEL CLIENTE';
+      const cliTipoDoc = document.getElementById('cc-cli-tipodoc').value;
+      const cliDoc = document.getElementById('cc-cli-doc').value.trim() || '000.000.000-0';
+      const cliDir = document.getElementById('cc-cli-dir').value.trim();
+      const cliEmail = document.getElementById('cc-cli-email').value.trim();
+      const cliTel = document.getElementById('cc-cli-tel').value.trim();
+
+      const concepto = document.getElementById('cc-concepto').value.trim() || 'Servicios profesionales de producción audiovisual y/o fotografía.';
+      const banco = document.getElementById('cc-banco').value.trim() || 'Bancolombia';
+      const tipoCuenta = document.getElementById('cc-tipo-cuenta').value;
+      const numCuenta = document.getElementById('cc-num-cuenta').value.trim() || '[Pendiente número de cuenta]';
+      const contactoEmisor = document.getElementById('cc-emisor-contacto').value.trim();
+
+      const logoPos = document.getElementById('brand-logo-pos').value;
+      const nombreMarca = state.marca.nombre || 'Cristian iBamen';
+      const logoSrc = state.marca.logoData;
+
+      let brandHTML = '';
+      if (logoSrc && logoPos !== 'no') {
+        brandHTML += `<img src="${logoSrc}" alt="${nombreMarca}" class="proforma-logo">`;
+      }
+      brandHTML += `<div>
+        <h3>${nombreMarca}</h3>
+        <p style="font-size:0.84rem; color:#555;">Cristian Camilo Ibáñez Méndez · C.C. / NIT 1083008440-7</p>
+        <p style="font-size:0.8rem; color:#666;">${contactoEmisor}</p>
+      </div>`;
+
+      zona.innerHTML = `
+        <div class="proforma-header">
+          <div class="proforma-brand">
+            ${brandHTML}
+          </div>
+          <div style="text-align:right;">
+            <strong style="font-size:1.1rem; letter-spacing:0.04em;">CUENTA DE COBRO</strong>
+            <p style="font-size:1rem; color:#141412; font-family:'DM Mono', monospace; font-weight:700;">N.° ${numCC}</p>
+            <p style="font-size:0.82rem; color:#555;">${ciudad}, ${fechaRaw}</p>
+            ${refCot ? `<p style="font-size:0.78rem; color:#666; font-family:'DM Mono', monospace;">Ref: ${refCot}</p>` : ''}
+          </div>
+        </div>
+
+        <div style="margin-bottom: 22px; padding: 14px 16px; border: 1px solid #e2e0d8; border-radius: 6px; background: #faf9f5;">
+          <p style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:#666; margin-bottom:4px;"><strong>DEBE A:</strong></p>
+          <p style="font-size:1.05rem; font-weight:700; color:#141412;">${cliNombre}</p>
+          <p style="font-size:0.88rem; color:#333;"><strong>${cliTipoDoc}:</strong> ${cliDoc}${cliDir ? ` · <strong>Ciudad/Dir:</strong> ${cliDir}` : ''}</p>
+          ${(cliEmail || cliTel) ? `<p style="font-size:0.84rem; color:#555;">${cliEmail ? `Email: ${cliEmail}` : ''}${cliEmail && cliTel ? ' · ' : ''}${cliTel ? `Tel: ${cliTel}` : ''}</p>` : ''}
+        </div>
+
+        <div style="margin-bottom: 18px;">
+          <p style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.06em; color:#666; margin-bottom:6px;"><strong>POR CONCEPTO DE:</strong></p>
+          <div style="padding: 14px 16px; border: 1px solid #e2e0d8; border-radius: 6px; font-size:0.95rem; color:#141412; white-space: pre-line;">${concepto}</div>
+        </div>
+
+        <div class="proforma-totals">
+          <div class="proforma-row"><span>Valor del Servicio:</span><span>${formatCOP(t.subtotal)}</span></div>
+          ${t.descuento > 0 ? `<div class="proforma-row discount"><span>Descuento Aplicado:</span><span>-${formatCOP(t.descuento)}</span></div>` : ''}
+          ${t.valRf > 0 ? `<div class="proforma-row"><span>Menos Retención en la Fuente (${t.rfPct}%):</span><span>-${formatCOP(t.valRf)}</span></div>` : ''}
+          ${t.valIca > 0 ? `<div class="proforma-row"><span>Menos ReteICA (${t.icaPct}%):</span><span>-${formatCOP(t.valIca)}</span></div>` : ''}
+          <div class="proforma-row grand"><span>TOTAL A PAGAR:</span><span>${formatCOP(t.netoRecibir)}</span></div>
+        </div>
+
+        <div class="cc-bank-box">
+          <strong>Datos para Transferencia o Pago:</strong><br>
+          Titular: <strong>Cristian Camilo Ibáñez Méndez</strong> · C.C. / NIT <strong>1083008440-7</strong><br>
+          Entidad: <strong>${banco}</strong> · Tipo: <strong>${tipoCuenta}</strong> · Número / Llave: <strong>${numCuenta}</strong>
+        </div>
+
+        <div class="cc-legal-box">
+          <strong>Declaración Tributaria y de Seguridad Social:</strong><br>
+          Certifico bajo la gravedad de juramento que soy persona natural <strong>No Responsable del Impuesto sobre las Ventas (IVA)</strong> conforme al artículo 437 del Estatuto Tributario (Actividad económica CIIU 7310 / 7420), y que para la ejecución de los servicios cobrados no he contratado ni vinculado dos (2) o más trabajadores asociados a la actividad, solicitando la aplicación de la tabla de retención del Art. 383 E.T. cuando corresponda. Se adjunta copia actualizada del RUT y certificación bancaria.
+        </div>
+
+        <div class="cc-sign-area">
+          <div class="cc-sign-line">
+            <strong>Cristian Camilo Ibáñez Méndez</strong><br>
+            C.C. / NIT 1083008440-7<br>
+            <em>Firma del Emisor</em>
+          </div>
+          <div class="cc-sign-line">
+            <strong>Recibido / Aprobado por:</strong><br>
+            ${cliNombre}<br>
+            <em>Firma y Sello</em>
+          </div>
+        </div>
+      `;
+    }
+
+    async function guardarCuentaCobroEnSheets() {
+      const numCC = document.getElementById('cc-numero').value.trim();
+      const cliNombre = document.getElementById('cc-cli-nombre').value.trim();
+      const concepto = document.getElementById('cc-concepto').value.trim();
+      const t = calcularTotalesCuentaCobro();
+
+      if (!cliNombre || t.subtotal <= 0) {
+        alert('Ingresa al menos el nombre del cliente y un valor mayor a $0 antes de guardar la Cuenta de Cobro.');
+        return;
+      }
+
+      const payloadCobro = {
+        numeroCC: numCC || 'CC-14',
+        fechaEmision: document.getElementById('cc-fecha').value || new Date().toISOString().slice(0, 10),
+        ciudad: document.getElementById('cc-ciudad').value.trim() || 'Bogotá D.C.',
+        cotizacionRef: document.getElementById('cc-cot-ref').value.trim(),
+        clienteNombre: cliNombre,
+        clienteTipoDoc: document.getElementById('cc-cli-tipodoc').value,
+        clienteDoc: document.getElementById('cc-cli-doc').value.trim(),
+        clienteDir: document.getElementById('cc-cli-dir').value.trim(),
+        clienteEmail: document.getElementById('cc-cli-email').value.trim(),
+        clienteTel: document.getElementById('cc-cli-tel').value.trim(),
+        concepto: concepto,
+        subtotal: t.subtotal,
+        descuento: t.descuento,
+        retefuente: t.valRf,
+        reteica: t.valIca,
+        netoRecibir: t.netoRecibir,
+        banco: document.getElementById('cc-banco').value.trim(),
+        tipoCuenta: document.getElementById('cc-tipo-cuenta').value,
+        numCuenta: document.getElementById('cc-num-cuenta').value.trim(),
+        estado: 'Emitida'
+      };
+
+      const matchNum = numCC.match(/(\d+)$/);
+      if (matchNum) {
+        const numActual = parseInt(matchNum[1], 10);
+        if (numActual >= (state.emisorCobro.ultimoConsecutivo || 13)) {
+          state.emisorCobro.ultimoConsecutivo = numActual;
+          save();
+        }
+      }
+
+      if (!state.sheetsUrl) {
+        alert(`Cuenta de Cobro ${payloadCobro.numeroCC} lista localmente.`);
+        return;
+      }
+
+      try {
+        await fetch(state.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tipo: 'GUARDAR_CUENTA_COBRO',
+            datos: payloadCobro
+          })
+        });
+        alert(`✓ Cuenta de Cobro ${payloadCobro.numeroCC} enviada a Google Sheets.\nTambién puedes usar el botón "🖨 Imprimir / Guardar PDF" para descargar el documento.`);
+      } catch (e) {
+        alert('No se pudo conectar con Google Sheets al guardar la Cuenta de Cobro.');
+      }
     }
 
     function recalcularFinanzas() {
@@ -1644,7 +2143,6 @@
 
             state.historialCotizaciones = histParseado;
 
-            // Reconstruir borradores desde Detalle_Cotizaciones si no existen en localStorage
             if (Array.isArray(data.detalleCotizaciones)) {
               const { tarifaComercial } = obtenerTarifas();
               const porCodigo = {};
@@ -1695,6 +2193,7 @@
           actualizarEtiquetaCodigo();
           renderizarAprendizaje();
           renderizarHistorial();
+          actualizarSelectorCotizacionesCobro();
           log.textContent = `✓ Sincronizado: ${data.tiemposReales?.length || 0} muestras de tiempo y ${state.historialCotizaciones.length} cotizaciones leídas desde Sheets.`;
         }
       } catch (err) {
@@ -1749,7 +2248,6 @@
         state.historialCotizaciones.push(registroLocal);
       }
 
-      // Guardar copia completa para poder recargarla desde Historial en cualquier momento
       state.borradoresGuardados[idCot] = {
         clienteActual: { nombre: clienteNom, empresa: empresaNom },
         modoCotizacion: state.modoCotizacion,
@@ -1762,6 +2260,7 @@
       save();
       actualizarEtiquetaCodigo();
       renderizarHistorial();
+      actualizarSelectorCotizacionesCobro();
 
       if (!state.sheetsUrl) {
         alert('Cotización guardada localmente (' + idCot + ').');
@@ -1875,6 +2374,15 @@
       document.getElementById('trib-uvt').value = state.tributario.uvt;
       document.getElementById('trib-grossup').value = String(state.tributario.grossup);
 
+      // Inicializar campos de Cuentas de Cobro
+      document.getElementById('cc-fecha').value = new Date().toISOString().slice(0, 10);
+      const sigCC = (state.emisorCobro.ultimoConsecutivo || 13) + 1;
+      document.getElementById('cc-numero').value = `CC-${sigCC}`;
+      document.getElementById('cc-banco').value = state.emisorCobro.banco || 'Bancolombia';
+      document.getElementById('cc-tipo-cuenta').value = state.emisorCobro.tipoCuenta || 'Ahorros';
+      document.getElementById('cc-num-cuenta').value = state.emisorCobro.numCuenta || '';
+      document.getElementById('cc-emisor-contacto').value = state.emisorCobro.contacto || 'cristian@ibamen.com · +57 300 000 0000';
+
       document.getElementById('sheets-url').value = state.sheetsUrl || DEFAULT_SHEETS_URL;
       actualizarBadgeSheets();
 
@@ -1890,6 +2398,8 @@
       renderizarCotizacion();
       renderizarAprendizaje();
       renderizarHistorial();
+      actualizarSelectorCotizacionesCobro();
+      renderizarCuentaCobro();
       if (state.sheetsUrl) sincronizarDesdeSheets();
 
       document.getElementById('sel-moneda').addEventListener('change', () => {
