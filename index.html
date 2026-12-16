@@ -6,6 +6,7 @@
   <title>Cotizador Cristian iBamen · Sistema Integral</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0a0a08;
@@ -109,6 +110,10 @@
     .cc-mode-btn.active { border-color: var(--accent); background: rgba(201, 168, 76, 0.1); }
     .cc-mode-btn.active strong { color: var(--accent2); }
 
+    .soporte-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .soporte-status { font-family: 'DM Mono', monospace; font-size: 0.76rem; color: var(--text-muted); }
+    .rut-parsed-pill { background: rgba(90, 158, 122, 0.12); border: 1px solid rgba(90, 158, 122, 0.4); border-radius: 5px; padding: 10px 12px; font-family: 'DM Mono', monospace; font-size: 0.78rem; color: #9ce6be; margin-top: 10px; display: none; }
+
     .proforma-box { background: #ffffff; color: #141412; padding: 40px; border-radius: 6px; font-family: 'DM Sans', sans-serif; width: 100%; overflow-x: auto; }
     .proforma-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #141412; padding-bottom: 20px; margin-bottom: 24px; gap: 20px; flex-wrap: wrap; }
     .proforma-brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -173,7 +178,7 @@
     <header>
       <div class="header-info">
         <h1 id="header-brand-title">Cristian <em>iBamen</em></h1>
-        <p style="font-size: 0.85rem; color: var(--text-muted);">Realizador Audiovisual & Fotógrafo · NIT 1083008440-7 · No Responsable de IVA</p>
+        <p id="header-subtitulo-rut" style="font-size: 0.85rem; color: var(--text-muted);">Realizador Audiovisual & Fotógrafo · NIT 1083008440-7 · No Responsable de IVA</p>
       </div>
       <div class="header-actions">
         <div class="sync-status" id="badge-cloud">☁ Sheets: Conectado</div>
@@ -439,7 +444,7 @@
             <p class="desc" style="margin-bottom: 0;">Elige si quieres generar el cobro desde una cotización del historial o crearlo directamente desde cero.</p>
           </div>
           <div class="card-actions-flex">
-            <button class="btn" onclick="guardarCuentaCobroEnSheets()">☁ Guardar en Google Sheets</button>
+            <button class="btn" onclick="guardarCuentaCobroEnSheets()">☁ Guardar en Sheets & Drive</button>
             <button class="btn btn-ghost" onclick="imprimirCuentaCobro()">🖨 Imprimir / Guardar PDF</button>
           </div>
         </div>
@@ -494,6 +499,41 @@
             <input type="text" id="cc-cot-ref" placeholder="Ninguna (Cobro Directo)" oninput="renderizarCuentaCobro()">
           </div>
         </div>
+      </div>
+
+      <!-- Bloque de Soportes Tributarios (RUT + Certificación Bancaria) -->
+      <div class="card">
+        <div class="card-header-flex">
+          <div>
+            <h2>Soportes Tributarios y Bancarios (RUT & Certificación)</h2>
+            <p class="desc" style="margin-bottom: 0;">Sube tu RUT en PDF para leer y configurar automáticamente tus responsabilidades fiscales, y adjunta tu certificación bancaria para respaldarlos en Drive.</p>
+          </div>
+          <div class="card-actions-flex">
+            <button class="btn btn-ghost btn-sm" onclick="subirSoportesADrive()">☁ Subir Soportes a Drive Ahora</button>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 12px;">
+          <div class="soporte-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-family:'DM Mono', monospace; font-size:0.84rem; color:var(--accent2);">1. RUT Actualizado (PDF)</strong>
+              <span id="badge-rut-estado" class="badge badge-warn">Sin cargar hoy</span>
+            </div>
+            <input type="file" id="file-rut-pdf" accept="application/pdf" onchange="procesarRutPDF(event)">
+            <span id="lbl-rut-info" class="soporte-status">Al seleccionar el PDF, el sistema extraerá tus códigos CIIU y responsabilidad de IVA automáticamente.</span>
+          </div>
+
+          <div class="soporte-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-family:'DM Mono', monospace; font-size:0.84rem; color:var(--accent2);">2. Certificación Bancaria (PDF)</strong>
+              <span id="badge-banco-estado" class="badge badge-warn">Sin cargar hoy</span>
+            </div>
+            <input type="file" id="file-banco-pdf" accept="application/pdf" onchange="procesarCertificacionBancaria(event)">
+            <span id="lbl-banco-info" class="soporte-status">Se respaldará en Google Drive junto con la cuenta de cobro (vigencia recomendada: 30 días).</span>
+          </div>
+        </div>
+
+        <div id="rut-parsed-summary" class="rut-parsed-pill"></div>
       </div>
 
       <!-- Datos del Pagador / Cliente -->
@@ -625,8 +665,8 @@
     <!-- TAB 6: TRIBUTARIO CALIBRADO CON RUT -->
     <section id="tab-tributario" class="tab-panel">
       <div class="card">
-        <h2>Perfil Tributario (RUT: 1083008440-7 · CIIU 7310 / 7420)</h2>
-        <p class="desc">Configurado como Persona Natural · No Responsable de IVA (Código 49) domiciliado en Bogotá D.C.</p>
+        <h2 id="titulo-tributario-rut">Perfil Tributario (RUT: 1083008440-7 · CIIU 7310 / 7420)</h2>
+        <p id="desc-tributario-rut" class="desc">Configurado como Persona Natural · No Responsable de IVA (Código 49) domiciliado en Bogotá D.C.</p>
         <div class="grid">
           <div class="field">
             <label>Perfil de Retención del Cliente</label>
@@ -693,6 +733,10 @@
   </div>
 
   <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyraayn1NC5uM1J5rJVOfoTob9Pxa7CBgM2BDubpWyTHiZV7owRvH88nwSn0SiITEb2/exec';
 
     const ESTADOS_CRM = [
@@ -792,7 +836,17 @@
       modoCotizacion: 'unificada',
       descOverride: 'auto',
       finanzas: { user: 1300000, wife: 3200000, hogar: 4800000, meta: 2000000, subs: 126044, horas: 120, margen: 20 },
-      tributario: { perfil: 'prod_4', rf: 4.0, ica: 0.966, uvt: 52374, grossup: true },
+      tributario: {
+        perfil: 'prod_4',
+        rf: 4.0,
+        ica: 0.966,
+        uvt: 52374,
+        grossup: true,
+        nit: '1083008440-7',
+        ciiu: '7310 / 7420',
+        regimen: 'No Responsable de IVA (Código 49)',
+        responsabilidades: ['05 - Impto. renta y complementarios', '49 - No responsable de IVA']
+      },
       equipos: [
         { nombre: 'Fujifilm X-H2S (Cuerpo)', valor: 12500000, vida: 60, residual: 0.20, uso: 1.0 },
         { nombre: 'Xiaomi 17T Pro', valor: 4000000, vida: 36, residual: 0.15, uso: 0.5 },
@@ -808,10 +862,12 @@
       borradoresGuardados: {},
       ultimaCotizacionId: '',
       emisorCobro: {
+        nombreLegal: 'Cristian Camilo Ibáñez Méndez',
         banco: 'Bancolombia',
         tipoCuenta: 'Ahorros',
         numCuenta: '',
         contacto: 'cristian@ibamen.com · +57 300 000 0000',
+        ciudad: 'Bogotá D.C.',
         ultimoConsecutivo: 13
       },
       aprendizaje: {},
@@ -819,17 +875,30 @@
       trm: 4250
     };
 
+    // Archivos PDF en memoria (no se guardan en localStorage para no llenar cuota de 5MB)
+    let soportesEnMemoria = {
+      rutBase64: '',
+      rutNombre: '',
+      bancoBase64: '',
+      bancoNombre: ''
+    };
+
     if (!state.sheetsUrl) state.sheetsUrl = DEFAULT_SHEETS_URL;
     if (!state.marca) state.marca = { nombre: 'Cristian iBamen', logoData: '' };
     if (!state.clienteActual) state.clienteActual = { nombre: 'Cliente Comercial', empresa: 'Marca S.A.S.' };
     if (!Array.isArray(state.historialCotizaciones)) state.historialCotizaciones = [];
     if (!state.borradoresGuardados) state.borradoresGuardados = {};
+    if (!state.tributario.nit) state.tributario.nit = '1083008440-7';
+    if (!state.tributario.ciiu) state.tributario.ciiu = '7310 / 7420';
+    if (!state.tributario.regimen) state.tributario.regimen = 'No Responsable de IVA (Código 49)';
     if (!state.emisorCobro) {
       state.emisorCobro = {
+        nombreLegal: 'Cristian Camilo Ibáñez Méndez',
         banco: 'Bancolombia',
         tipoCuenta: 'Ahorros',
         numCuenta: '',
         contacto: 'cristian@ibamen.com · +57 300 000 0000',
+        ciudad: 'Bogotá D.C.',
         ultimoConsecutivo: 13
       };
     }
@@ -1522,11 +1591,11 @@
       if (logoPos !== 'solo' || !logoSrc) {
         brandHTML += `<div>
           <h3>${nombreMarca}</h3>
-          <p style="font-size:0.85rem; color:#555;">${esEN ? 'Audiovisual Producer & Photographer · NIT 1083008440-7' : 'Realizador Audiovisual & Fotógrafo · NIT 1083008440-7'}</p>
+          <p style="font-size:0.85rem; color:#555;">${esEN ? `Audiovisual Producer & Photographer · NIT ${state.tributario.nit}` : `Realizador Audiovisual & Fotógrafo · NIT ${state.tributario.nit}`}</p>
         </div>`;
       } else {
         brandHTML += `<div>
-          <p style="font-size:0.85rem; color:#555;">${esEN ? 'Audiovisual Producer & Photographer · NIT 1083008440-7' : 'Realizador Audiovisual & Fotógrafo · NIT 1083008440-7'}</p>
+          <p style="font-size:0.85rem; color:#555;">${esEN ? `Audiovisual Producer & Photographer · NIT ${state.tributario.nit}` : `Realizador Audiovisual & Fotógrafo · NIT ${state.tributario.nit}`}</p>
         </div>`;
       }
 
@@ -1642,7 +1711,7 @@
         <p style="margin-bottom:20px;"><strong>${esEN ? 'Prepared for:' : 'Preparado para:'}</strong> ${cliente} — ${empresa}</p>
         ${cuerpoProforma}
         <div style="margin-top:32px; font-size:0.82rem; color:#555; border-top:1px solid #ddd; padding-top:14px;">
-          <strong>${esEN ? 'Terms:' : 'Condiciones:'}</strong> ${esEN ? '50% advance to lock schedule, 50% upon delivery. Includes 2 rounds of revisions.' : '50% anticipo para bloqueo de agenda, 50% contra entrega. No responsable de IVA (Art. 437 E.T.). Incluye 2 rondas de ajustes.'}
+          <strong>${esEN ? 'Terms:' : 'Condiciones:'}</strong> ${esEN ? '50% advance to lock schedule, 50% upon delivery. Includes 2 rounds of revisions.' : `50% anticipo para bloqueo de agenda, 50% contra entrega. ${state.tributario.regimen} (Art. 437 E.T.). Incluye 2 rondas de ajustes.`}
         </div>
       `;
     }
@@ -1775,6 +1844,178 @@
           </tr>
         `;
       }).join('');
+    }
+
+    // ==========================================
+    // LECTOR DE RUT (PDF.JS) & SOPORTES PDF
+    // ==========================================
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function procesarRutPDF(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const lblInfo = document.getElementById('lbl-rut-info');
+      const badge = document.getElementById('badge-rut-estado');
+      const summaryBox = document.getElementById('rut-parsed-summary');
+
+      lblInfo.textContent = 'Leyendo RUT PDF y analizando responsabilidades fiscales...';
+
+      try {
+        soportesEnMemoria.rutBase64 = await fileToBase64(file);
+        soportesEnMemoria.rutNombre = file.name;
+
+        let textoCompleto = '';
+        if (window.pdfjsLib) {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            textoCompleto += ' ' + content.items.map(it => it.str).join(' ');
+          }
+        }
+
+        // Análisis inteligente de campos DIAN del RUT
+        const textoLimpio = textoCompleto.replace(/\s+/g, ' ');
+
+        // 1. Detectar NIT (ej. 1083008440 7 o 1083008440-7)
+        const matchNit = textoLimpio.match(/\b(\d{7,10})\s*[-–]?\s*(\d)\b/);
+        if (matchNit) {
+          state.tributario.nit = `${matchNit[1]}-${matchNit[2]}`;
+        }
+
+        // 2. Detectar códigos CIIU (4 dígitos típicos de actividades audiovisuales/foto/publicidad)
+        const posiblesCiiu = [...new Set((textoLimpio.match(/\b(7310|7420|5911|5912|5913|5914|900[1-9]|7410|7490|6201|8559)\b/g) || []))];
+        if (posiblesCiiu.length > 0) {
+          state.tributario.ciiu = posiblesCiiu.join(' / ');
+        }
+
+        // 3. Detectar Responsabilidades Fiscales (Casilla 53 RUT)
+        const esNoRespIva = /49\s*[-–]?\s*No\s+responsable\s+de\s+IVA/i.test(textoLimpio) || /\b49\b/.test(textoLimpio);
+        const esRespIva = /48\s*[-–]?\s*Impuesto\s+sobre\s+las\s+ventas/i.test(textoLimpio);
+        const esSimple = /47\s*[-–]?\s*R[eé]gimen\s+Simple/i.test(textoLimpio);
+        const esRenta = /05\s*[-–]?\s*Impto\.?\s+renta/i.test(textoLimpio);
+
+        const respDetectadas = [];
+        if (esRenta) respDetectadas.push('05 - Impto. renta y complementarios');
+        if (esSimple) respDetectadas.push('47 - Régimen Simple de Tributación');
+        if (esRespIva) {
+          respDetectadas.push('48 - Responsable de IVA');
+          state.tributario.regimen = 'Responsable de IVA (Código 48)';
+        } else if (esNoRespIva) {
+          respDetectadas.push('49 - No responsable de IVA');
+          state.tributario.regimen = 'No Responsable de IVA (Código 49)';
+        }
+
+        if (respDetectadas.length > 0) {
+          state.tributario.responsabilidades = respDetectadas;
+        }
+
+        // Actualizar perfil tributario automáticamente según lo leído en el RUT
+        if (posiblesCiiu.includes('7310') || posiblesCiiu.includes('7420') || posiblesCiiu.includes('5911')) {
+          state.tributario.perfil = 'prod_4';
+          state.tributario.rf = 4.0;
+          state.tributario.ica = 0.966;
+          document.getElementById('trib-perfil').value = 'prod_4';
+          document.getElementById('trib-rf').value = 4.0;
+          document.getElementById('trib-ica').value = 0.966;
+        }
+
+        save();
+        actualizarEncabezadosTributarios();
+        renderizarCuentaCobro();
+        renderizarProforma();
+
+        badge.className = 'badge badge-ok';
+        badge.textContent = '✓ RUT Leído';
+        lblInfo.textContent = `Archivo listo: ${file.name}`;
+
+        summaryBox.style.display = 'block';
+        summaryBox.innerHTML = `
+          <strong>✓ Lectura automática del RUT completada:</strong><br>
+          • NIT: <strong>${state.tributario.nit}</strong> · Actividades CIIU: <strong>${state.tributario.ciiu}</strong><br>
+          • Régimen IVA: <strong>${state.tributario.regimen}</strong><br>
+          • Responsabilidades detectadas: ${state.tributario.responsabilidades.join(' | ')}
+        `;
+      } catch (err) {
+        badge.className = 'badge badge-warn';
+        badge.textContent = 'Cargado (sin texto)';
+        lblInfo.textContent = `Archivo ${file.name} listo para subir a Drive (PDF escaneado como imagen).`;
+      }
+    }
+
+    async function procesarCertificacionBancaria(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const lblInfo = document.getElementById('lbl-banco-info');
+      const badge = document.getElementById('badge-banco-estado');
+
+      try {
+        soportesEnMemoria.bancoBase64 = await fileToBase64(file);
+        soportesEnMemoria.bancoNombre = file.name;
+        badge.className = 'badge badge-ok';
+        badge.textContent = '✓ Lista para Drive';
+        lblInfo.textContent = `Archivo seleccionado: ${file.name} (se subirá al guardar).`;
+      } catch (err) {
+        lblInfo.textContent = 'Error leyendo el archivo PDF.';
+      }
+    }
+
+    async function subirSoportesADrive() {
+      if (!soportesEnMemoria.rutBase64 && !soportesEnMemoria.bancoBase64) {
+        alert('Selecciona primero tu RUT PDF o tu Certificación Bancaria PDF antes de subir.');
+        return;
+      }
+      if (!state.sheetsUrl) {
+        alert('Configura primero la URL de Google Sheets en la pestaña 8.');
+        return;
+      }
+
+      try {
+        await fetch(state.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tipo: 'SUBIR_SOPORTES',
+            datos: {
+              fechaCarga: new Date().toISOString().slice(0, 10),
+              rutBase64: soportesEnMemoria.rutBase64,
+              rutNombre: soportesEnMemoria.rutNombre,
+              bancoBase64: soportesEnMemoria.bancoBase64,
+              bancoNombre: soportesEnMemoria.bancoNombre,
+              tributario: state.tributario
+            }
+          })
+        });
+        alert('✓ Soportes enviados a Google Drive y fechas de vigencia actualizadas en Sheets.');
+      } catch (err) {
+        alert('Error enviando los archivos a Google Drive.');
+      }
+    }
+
+    function actualizarEncabezadosTributarios() {
+      const subHeader = document.getElementById('header-subtitulo-rut');
+      if (subHeader) {
+        subHeader.textContent = `Realizador Audiovisual & Fotógrafo · NIT ${state.tributario.nit} · ${state.tributario.regimen}`;
+      }
+      const titTrib = document.getElementById('titulo-tributario-rut');
+      if (titTrib) {
+        titTrib.textContent = `Perfil Tributario (RUT: ${state.tributario.nit} · CIIU ${state.tributario.ciiu})`;
+      }
+      const descTrib = document.getElementById('desc-tributario-rut');
+      if (descTrib) {
+        descTrib.textContent = `Configurado como Persona Natural · ${state.tributario.regimen} domiciliado en Bogotá D.C.`;
+      }
     }
 
     // ==========================================
@@ -1928,7 +2169,7 @@
       }
       brandHTML += `<div>
         <h3>${nombreMarca}</h3>
-        <p style="font-size:0.84rem; color:#555;">Cristian Camilo Ibáñez Méndez · C.C. / NIT 1083008440-7</p>
+        <p style="font-size:0.84rem; color:#555;">Cristian Camilo Ibáñez Méndez · C.C. / NIT ${state.tributario.nit}</p>
         <p style="font-size:0.8rem; color:#666;">${contactoEmisor}</p>
       </div>`;
 
@@ -1967,19 +2208,19 @@
 
         <div class="cc-bank-box">
           <strong>Datos para Transferencia o Pago:</strong><br>
-          Titular: <strong>Cristian Camilo Ibáñez Méndez</strong> · C.C. / NIT <strong>1083008440-7</strong><br>
+          Titular: <strong>Cristian Camilo Ibáñez Méndez</strong> · C.C. / NIT <strong>${state.tributario.nit}</strong><br>
           Entidad: <strong>${banco}</strong> · Tipo: <strong>${tipoCuenta}</strong> · Número / Llave: <strong>${numCuenta}</strong>
         </div>
 
         <div class="cc-legal-box">
           <strong>Declaración Tributaria y de Seguridad Social:</strong><br>
-          Certifico bajo la gravedad de juramento que soy persona natural <strong>No Responsable del Impuesto sobre las Ventas (IVA)</strong> conforme al artículo 437 del Estatuto Tributario (Actividad económica CIIU 7310 / 7420), y que para la ejecución de los servicios cobrados no he contratado ni vinculado dos (2) o más trabajadores asociados a la actividad, solicitando la aplicación de la tabla de retención del Art. 383 E.T. cuando corresponda. Se adjunta copia actualizada del RUT y certificación bancaria.
+          Certifico bajo la gravedad de juramento que soy persona natural <strong>${state.tributario.regimen}</strong> conforme al artículo 437 del Estatuto Tributario (Actividad económica CIIU ${state.tributario.ciiu}), y que para la ejecución de los servicios cobrados no he contratado ni vinculado dos (2) o más trabajadores asociados a la actividad, solicitando la aplicación de la tabla de retención del Art. 383 E.T. cuando corresponda. Se adjunta copia actualizada del RUT y certificación bancaria.
         </div>
 
         <div class="cc-sign-area">
           <div class="cc-sign-line">
             <strong>Cristian Camilo Ibáñez Méndez</strong><br>
-            C.C. / NIT 1083008440-7<br>
+            C.C. / NIT ${state.tributario.nit}<br>
             <em>Firma del Emisor</em>
           </div>
           <div class="cc-sign-line">
@@ -2022,7 +2263,12 @@
         banco: document.getElementById('cc-banco').value.trim(),
         tipoCuenta: document.getElementById('cc-tipo-cuenta').value,
         numCuenta: document.getElementById('cc-num-cuenta').value.trim(),
-        estado: 'Emitida'
+        estado: 'Emitida',
+        rutBase64: soportesEnMemoria.rutBase64,
+        rutNombre: soportesEnMemoria.rutNombre,
+        bancoBase64: soportesEnMemoria.bancoBase64,
+        bancoNombre: soportesEnMemoria.bancoNombre,
+        tributario: state.tributario
       };
 
       const matchNum = numCC.match(/(\d+)$/);
@@ -2049,7 +2295,7 @@
             datos: payloadCobro
           })
         });
-        alert(`✓ Cuenta de Cobro ${payloadCobro.numeroCC} enviada a Google Sheets.\nTambién puedes usar el botón "🖨 Imprimir / Guardar PDF" para descargar el documento.`);
+        alert(`✓ Cuenta de Cobro ${payloadCobro.numeroCC} y sus soportes enviados a Google Sheets y Drive.\nUsa "🖨 Imprimir / Guardar PDF" para descargar el documento.`);
       } catch (e) {
         alert('No se pudo conectar con Google Sheets al guardar la Cuenta de Cobro.');
       }
@@ -2373,6 +2619,7 @@
       document.getElementById('trib-ica').value = state.tributario.ica;
       document.getElementById('trib-uvt').value = state.tributario.uvt;
       document.getElementById('trib-grossup').value = String(state.tributario.grossup);
+      actualizarEncabezadosTributarios();
 
       // Inicializar campos de Cuentas de Cobro
       document.getElementById('cc-fecha').value = new Date().toISOString().slice(0, 10);
