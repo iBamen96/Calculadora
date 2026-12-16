@@ -327,7 +327,7 @@
         </div>
       </div>
 
-      <!-- Soportes PDF con Validación Estricta -->
+      <!-- Soportes PDF con Validación Estricta y Banner de Vigencia -->
       <div class="card">
         <div class="card-header-flex">
           <div>
@@ -373,6 +373,8 @@
             <div id="pila-error-summary" class="rut-error-pill"></div>
           </div>
         </div>
+
+        <div id="alerta-vigencia-soportes" style="display:none; margin-top:14px; padding:12px 14px; border-radius:8px; background:rgba(232,125,58,0.14); border:1px solid rgba(232,125,58,0.45); color:#F2B56B; font-size:0.84rem; line-height:1.5;"></div>
       </div>
 
       <!-- Datos del Pagador / Cliente -->
@@ -944,6 +946,7 @@
       try {
         await fetch(state.sheetsUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'SUBIR_SOPORTES', datos: { fechaCarga: new Date().toISOString().slice(0, 10), rutBase64: soportesEnMemoria.rutValido ? soportesEnMemoria.rutBase64 : '', rutNombre: soportesEnMemoria.rutValido ? soportesEnMemoria.rutNombre : '', bancoBase64: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoBase64 : '', bancoNombre: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoNombre : '', pilaBase64: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaBase64 : '', pilaNombre: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaNombre : '', pilaPeriodo: soportesEnMemoria.pilaPeriodo, pilaNumero: soportesEnMemoria.pilaNumero, tributario: state.tributario, emisorCobro: state.emisorCobro } }) });
         alert('✓ Soportes verificados enviados a Google Drive y fechas actualizadas en Sheets.');
+        setTimeout(() => sincronizarDesdeSheets(), 2000);
       } catch { alert('Error enviando los archivos a Google Drive.'); }
     }
 
@@ -1004,7 +1007,7 @@
     async function guardarCuentaCobroEnSheets() {
       const numCC = document.getElementById('cc-numero').value.trim(), cliNombre = document.getElementById('cc-cli-nombre').value.trim(), concepto = document.getElementById('cc-concepto').value.trim(), t = calcularTotalesCuentaCobro();
       if (!cliNombre || t.subtotal <= 0) return alert('Ingresa al menos el nombre del cliente y un valor mayor a $0.');
-      const payloadCobro = { numeroCC: numCC || 'CC-14', fechaEmision: document.getElementById('cc-fecha').value || new Date().toISOString().slice(0, 10), ciudad: document.getElementById('cc-ciudad').value.trim() || 'Bogotá D.C.', cotizacionRef: document.getElementById('cc-cot-ref').value.trim(), clienteNombre: cliNombre, clienteTipoDoc: document.getElementById('cc-cli-tipodoc').value, clienteDoc: document.getElementById('cc-cli-doc').value.trim(), clienteDir: document.getElementById('cc-cli-dir').value.trim(), clienteEmail: document.getElementById('cc-cli-email').value.trim(), clienteTel: document.getElementById('cc-cli-tel').value.trim(), concepto, subtotal: t.subtotal, descuento: t.descuento, retefuente: t.valRf, reteica: t.valIca, netoRecibir: t.netoRecibir, banco: document.getElementById('cc-banco').value.trim(), tipoCuenta: document.getElementById('cc-tipo-cuenta').value, numCuenta: document.getElementById('cc-num-cuenta').value.trim(), estado: 'Emitida', rutBase64: soportesEnMemoria.rutValido ? soportesEnMemoria.rutBase64 : '', rutNombre: soportesEnMemoria.rutValido ? soportesEnMemoria.rutNombre : '', bancoBase64: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoBase64 : '', bancoNombre: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoNombre : '', pilaBase64: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaBase64 : '', pilaNombre: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaNombre : '', pilaPeriodo: soportesEnMemoria.pilaPeriodo, pilaNumero: soportesEnMemoria.pilaNumero, tributario: state.tributario };
+      const payloadCobro = { numeroCC: numCC || 'CC-14', fechaEmision: document.getElementById('cc-fecha').value || new Date().toISOString().slice(0, 10), ciudad: document.getElementById('cc-ciudad').value.trim() || 'Bogotá D.C.', cotizacionRef: document.getElementById('cc-cot-ref').value.trim(), clienteNombre: cliNombre, clienteTipoDoc: document.getElementById('cc-cli-tipodoc').value, clienteDoc: document.getElementById('cc-cli-doc').value.trim(), clienteDir: document.getElementById('cc-cli-dir').value.trim(), clienteEmail: document.getElementById('cc-cli-email').value.trim(), clienteTel: document.getElementById('cc-cli-tel').value.trim(), concepto, subtotal: t.subtotal, descuento: t.descuento, retefuente: t.valRf, reteica: t.valIca, netoRecibir: t.netoRecibir, banco: document.getElementById('cc-banco').value.trim(), tipoCuenta: document.getElementById('cc-tipo-cuenta').value, numCuenta: document.getElementById('cc-num-cuenta').value.trim(), estado: 'Emitida', rutBase64: soportesEnMemoria.rutValido ? soportesEnMemoria.rutBase64 : '', rutNombre: soportesEnMemoria.rutValido ? soportesEnMemoria.rutNombre : '', bancoBase64: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoBase64 : '', bancoNombre: soportesEnMemoria.bancoValido ? soportesEnMemoria.bancoNombre : '', pilaBase64: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaBase64 : '', pilaNombre: soportesEnMemoria.pilaValido ? soportesEnMemoria.pilaNombre : '', pilaPeriodo: soportesEnMemoria.pilaPeriodo, pilaNumero: soportesEnMemoria.pilaNumero, tributario: state.tributario, emisorCobro: state.emisorCobro };
       const matchNum = numCC.match(/(\d+)$/); if (matchNum && parseInt(matchNum[1], 10) >= (state.emisorCobro.ultimoConsecutivo || 13)) { state.emisorCobro.ultimoConsecutivo = parseInt(matchNum[1], 10); save(); }
       if (!state.sheetsUrl) return alert(`Cuenta de Cobro ${payloadCobro.numeroCC} lista localmente.`);
       try { await fetch(state.sheetsUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'GUARDAR_CUENTA_COBRO', datos: payloadCobro }) }); alert(`✓ Cuenta de Cobro ${payloadCobro.numeroCC} y soportes verificados enviados a Google Sheets y Drive.`); } catch { alert('No se pudo conectar con Google Sheets.'); }
@@ -1110,6 +1113,32 @@
               const { tarifaComercial } = obtenerTarifas(), porCod = {};
               data.detalleCotizaciones.forEach(fd => { const [cod, , srv, modRaw, comp, cant, hTot] = fd; if (!cod || !srv || !modRaw) return; if (!porCod[cod]) porCod[cod] = []; let modL = String(modRaw), proy = ''; const m = modL.match(/^(.*?)\s*\[(.*?)\]$/); if (m) { modL = m[1].trim(); proy = m[2].trim(); } porCod[cod].push({ srv: String(srv).trim(), mod: modL, proyecto: proy, comp: String(comp || 'media').trim(), cant: Number(cant) || 1, meses: 0, horasTotal: Number(hTot) || 1, bruto: (Number(hTot) || 1) * tarifaComercial }); });
               hist.forEach(reg => { if (!state.borradoresGuardados[reg.id] && porCod[reg.id]) { const itR = porCod[reg.id]; state.borradoresGuardados[reg.id] = { clienteActual: { nombre: reg.cliente, empresa: reg.empresa }, modoCotizacion: new Set(itR.map(i => i.proyecto).filter(Boolean)).size > 1 ? 'comparativa' : 'unificada', descOverride: 'auto', itemsCotizacion: itR, externos: [] }; } });
+            }
+          }
+          if (Array.isArray(data.soportesVigencia)) {
+            const mesActual = new Date().toISOString().slice(0, 7);
+            const hoy = new Date();
+            const alertasLocales = [];
+            data.soportesVigencia.forEach(s => {
+              const [tipoDoc, nombreArc, fechaCargaRaw, detalle, , estadoAlerta] = s;
+              if (!tipoDoc) return;
+              if (String(estadoAlerta || '').includes('⚠')) {
+                alertasLocales.push(`• <strong>${tipoDoc}</strong>: ${estadoAlerta} (Última carga: ${String(fechaCargaRaw).slice(0, 10)})`);
+              } else if (tipoDoc === 'Planilla Seguridad Social (PILA)' && !String(detalle || '').includes(mesActual)) {
+                alertasLocales.push(`• <strong>${tipoDoc}</strong>: El periodo registrado (${detalle}) no corresponde al mes actual (${mesActual}).`);
+              } else if (tipoDoc === 'Certificación Bancaria' && fechaCargaRaw) {
+                const dias = Math.floor((hoy - new Date(fechaCargaRaw)) / (1000 * 60 * 60 * 24));
+                if (dias >= 30) alertasLocales.push(`• <strong>${tipoDoc}</strong>: Tiene ${dias} días desde su carga (${nombreArc}).`);
+              }
+            });
+            const boxAlerta = document.getElementById('alerta-vigencia-soportes');
+            if (boxAlerta) {
+              if (alertasLocales.length > 0) {
+                boxAlerta.style.display = 'block';
+                boxAlerta.innerHTML = `<strong>⚠ Soportes por actualizar en Google Drive:</strong><br>${alertasLocales.join('<br>')}`;
+              } else {
+                boxAlerta.style.display = 'none';
+              }
             }
           }
           save(); actualizarEtiquetaCodigo(); renderizarAprendizaje(); renderizarHistorial(); actualizarSelectorCotizacionesCobro();
