@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     :root {
       --bg: #141412; --surface: #1E1D1A; --surface2: #272520; --border: #33302A;
@@ -124,11 +126,14 @@
     @media (max-width: 480px) { .form-grid-cotizador, .form-grid-aprendizaje { grid-template-columns: 1fr; } .kpi strong { font-size: 1.15rem; } }
 
     @media print {
-      body * { visibility: hidden; }
-      body:not(.print-cc) #zona-proforma, body:not(.print-cc) #zona-proforma * { visibility: visible; }
-      body:not(.print-cc) #zona-proforma { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 20px; }
-      body.print-cc #zona-cuenta-cobro, body.print-cc #zona-cuenta-cobro * { visibility: visible; }
-      body.print-cc #zona-cuenta-cobro { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 20px; }
+      body { background: #fff !important; padding: 0 !important; }
+      .container { max-width: 100% !important; padding: 0 !important; }
+      header, .tabs, .card, .no-print { display: none !important; }
+      .tab-panel { display: none !important; }
+      body:not(.print-cc) #tab-proforma { display: block !important; }
+      body:not(.print-cc) #zona-proforma { box-shadow: none; margin: 0; padding: 16px; }
+      body.print-cc #tab-cobros { display: block !important; }
+      body.print-cc #zona-cuenta-cobro { box-shadow: none; margin: 0; padding: 16px; }
     }
   </style>
 </head>
@@ -303,7 +308,8 @@
             <button class="btn btn-ghost btn-sm active" id="btn-cc-modo-directa" onclick="cambiarModoCuentaCobro('directa')">✎ Cobro Directo</button>
             <button class="btn btn-ghost btn-sm" id="btn-cc-modo-cotizacion" onclick="cambiarModoCuentaCobro('cotizacion')">📋 Desde Cotización</button>
             <button class="btn btn-ghost btn-sm" onclick="guardarCuentaCobroEnSheets()">💾 Guardar en Sheets & Drive</button>
-            <button class="btn btn-sm" onclick="imprimirCuentaCobro()">🖨 Imprimir / Guardar PDF</button>
+            <button class="btn btn-ghost btn-sm" onclick="imprimirCuentaCobro()">🖨 Solo Cuenta</button>
+            <button class="btn btn-sm" id="btn-pdf-unificado" onclick="descargarCuentaCobroConAnexos()">📄 Descargar PDF + Anexos</button>
           </div>
         </div>
 
@@ -334,7 +340,6 @@
         </div>
 
         <div class="grid-soportes" style="margin-top: 12px;">
-          <!-- 1. RUT -->
           <div class="soporte-box" id="box-soporte-rut">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-family:'DM Mono', monospace; font-size:0.84rem; color:var(--accent2);">1. RUT Actualizado (PDF DIAN)</strong>
@@ -346,7 +351,6 @@
             <div id="rut-error-summary" class="rut-error-pill"></div>
           </div>
 
-          <!-- 2. CERTIFICACIÓN BANCARIA -->
           <div class="soporte-box" id="box-soporte-banco">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-family:'DM Mono', monospace; font-size:0.84rem; color:var(--accent2);">2. Certificación Bancaria (PDF)</strong>
@@ -358,7 +362,6 @@
             <div id="banco-error-summary" class="rut-error-pill"></div>
           </div>
 
-          <!-- 3. PLANILLA SEGURIDAD SOCIAL (PILA) -->
           <div class="soporte-box" id="box-soporte-pila">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-family:'DM Mono', monospace; font-size:0.84rem; color:var(--accent2);">3. Planilla Seguridad Social (PDF)</strong>
@@ -1005,6 +1008,79 @@
       const matchNum = numCC.match(/(\d+)$/); if (matchNum && parseInt(matchNum[1], 10) >= (state.emisorCobro.ultimoConsecutivo || 13)) { state.emisorCobro.ultimoConsecutivo = parseInt(matchNum[1], 10); save(); }
       if (!state.sheetsUrl) return alert(`Cuenta de Cobro ${payloadCobro.numeroCC} lista localmente.`);
       try { await fetch(state.sheetsUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'GUARDAR_CUENTA_COBRO', datos: payloadCobro }) }); alert(`✓ Cuenta de Cobro ${payloadCobro.numeroCC} y soportes verificados enviados a Google Sheets y Drive.`); } catch { alert('No se pudo conectar con Google Sheets.'); }
+    }
+
+    async function descargarCuentaCobroConAnexos() {
+      const btn = document.getElementById('btn-pdf-unificado');
+      const zona = document.getElementById('zona-cuenta-cobro');
+      const numCC = (document.getElementById('cc-numero').value.trim() || 'CC-14').replace(/[^a-zA-Z0-9-_]/g, '');
+      const cliNombre = (document.getElementById('cc-cli-nombre').value.trim() || 'Cliente').replace(/[^a-zA-Z0-9-_]/g, '_');
+
+      if (!window.html2pdf || !window.PDFLib) {
+        alert('Las librerías de PDF aún están cargando. Intenta de nuevo en 2 segundos.');
+        return;
+      }
+
+      const textoOriginal = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Generando PDF unificado...';
+
+      try {
+        const opciones = {
+          margin: [10, 10, 10, 10],
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#FAF9F5' },
+          jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+        };
+        const cuentaPdfBuffer = await html2pdf().set(opciones).from(zona).outputPdf('arraybuffer');
+
+        const { PDFDocument } = window.PDFLib;
+        const pdfFinal = await PDFDocument.create();
+
+        const docCuenta = await PDFDocument.load(cuentaPdfBuffer);
+        const paginasCuenta = await pdfFinal.copyPages(docCuenta, docCuenta.getPageIndices());
+        paginasCuenta.forEach(p => pdfFinal.addPage(p));
+
+        const anexos = [
+          { valido: soportesEnMemoria.rutValido, base64: soportesEnMemoria.rutBase64, nombre: 'RUT' },
+          { valido: soportesEnMemoria.bancoValido, base64: soportesEnMemoria.bancoBase64, nombre: 'Certificación Bancaria' },
+          { valido: soportesEnMemoria.pilaValido, base64: soportesEnMemoria.pilaBase64, nombre: 'Planilla PILA' }
+        ];
+
+        let anexosUnidos = 0;
+        for (const anexo of anexos) {
+          if (anexo.valido && anexo.base64) {
+            try {
+              const bytesAnexo = Uint8Array.from(atob(anexo.base64), c => c.charCodeAt(0));
+              const docAnexo = await PDFDocument.load(bytesAnexo, { ignoreEncryption: true });
+              const paginasAnexo = await pdfFinal.copyPages(docAnexo, docAnexo.getPageIndices());
+              paginasAnexo.forEach(p => pdfFinal.addPage(p));
+              anexosUnidos++;
+            } catch (errAnexo) {
+              console.warn(`No se pudo fusionar ${anexo.nombre}:`, errAnexo);
+            }
+          }
+        }
+
+        const pdfBytesFinal = await pdfFinal.save();
+        const blob = new Blob([pdfBytesFinal], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = anexosUnidos > 0
+          ? `${numCC}_${cliNombre}_Con_Anexos.pdf`
+          : `${numCC}_${cliNombre}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error(err);
+        alert('Ocurrió un error al generar el PDF unificado. Revisa que los PDFs cargados no estén dañados.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+      }
     }
 
     function recalcularFinanzas() {
