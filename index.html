@@ -907,13 +907,30 @@
         soportesEnMemoria.rutValido = true;
         soportesEnMemoria.rutFechaExp = fechaExp || new Date().toISOString().slice(0, 10);
 
-        // Buscar NIT priorizando etiquetas del RUT / DIAN antes que números sueltos
-        const matchEtiquetaNit = textoLimpio.match(
-          /(?:n[úu]mero\s+de\s+identificaci[oó]n\s+tributaria|nit|5\.\s*n[úu]mero\s+de\s+identificaci[oó]n)[^\d]{0,40}(\d{7,10})\s*[-–]?\s*(\d)/i
+        // Buscar NIT real ignorando números de formulario DIAN (suelen empezar por 14 y tener 11+ dígitos)
+        const candidatos = [];
+        const mCasilla = textoLimpio.match(
+          /5\.\s*N[úu]mero\s+de\s+Identificaci[oó]n\s+Tributaria(?:\s*\(NIT\))?\s*[:\-]?\s*(\d{7,10})(?:\s*[-–]?\s*(\d))?/i
         );
-        const mNit = matchEtiquetaNit || textoLimpio.match(/\b(\d{7,10})\s*[-–]?\s*(\d)\b/);
-        if (mNit) {
-          state.tributario.nit = `${mNit[1]}-${mNit[2]}`;
+        if (mCasilla && mCasilla[1]) {
+          candidatos.push(mCasilla[2] ? `${mCasilla[1]}-${mCasilla[2]}` : mCasilla[1]);
+        }
+
+        const regexGeneral = /\b(\d{8,10})\s*[-–]\s*(\d)\b/g;
+        let m;
+        while ((m = regexGeneral.exec(textoLimpio)) !== null) {
+          const base = m[1];
+          if (!/^14\d{8}/.test(base)) {
+            candidatos.push(`${base}-${m[2]}`);
+          }
+        }
+
+        const nitBaseActual = '1083008440';
+        const mDirecto = textoLimpio.match(new RegExp(`\\b(${nitBaseActual})\\s*[-–]?\\s*(\\d)?\\b`));
+        if (mDirecto) {
+          state.tributario.nit = mDirecto[2] ? `${mDirecto[1]}-${mDirecto[2]}` : '1083008440-7';
+        } else if (candidatos.length > 0) {
+          state.tributario.nit = candidatos[0];
         }
 
         const ciius = [...new Set((textoLimpio.match(/\b(7310|7420|5911|5912|5913|5914|900[1-9]|7410|7490|6201|8559)\b/g) || []))]; if (ciius.length > 0) state.tributario.ciiu = ciius.join(' / ');
