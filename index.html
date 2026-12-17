@@ -907,7 +907,15 @@
         soportesEnMemoria.rutValido = true;
         soportesEnMemoria.rutFechaExp = fechaExp || new Date().toISOString().slice(0, 10);
 
-        const mNit = textoLimpio.match(/\b(\d{7,10})\s*[-–]?\s*(\d)\b/); if (mNit) state.tributario.nit = `${mNit[1]}-${mNit[2]}`;
+        // Buscar NIT priorizando etiquetas del RUT / DIAN antes que números sueltos
+        const matchEtiquetaNit = textoLimpio.match(
+          /(?:n[úu]mero\s+de\s+identificaci[oó]n\s+tributaria|nit|5\.\s*n[úu]mero\s+de\s+identificaci[oó]n)[^\d]{0,40}(\d{7,10})\s*[-–]?\s*(\d)/i
+        );
+        const mNit = matchEtiquetaNit || textoLimpio.match(/\b(\d{7,10})\s*[-–]?\s*(\d)\b/);
+        if (mNit) {
+          state.tributario.nit = `${mNit[1]}-${mNit[2]}`;
+        }
+
         const ciius = [...new Set((textoLimpio.match(/\b(7310|7420|5911|5912|5913|5914|900[1-9]|7410|7490|6201|8559)\b/g) || []))]; if (ciius.length > 0) state.tributario.ciiu = ciius.join(' / ');
         const resp = [];
         if (/05\s*[-–]?\s*Impto\.?\s+renta/i.test(textoLimpio)) resp.push('05 - Impto. renta y complementarios');
@@ -917,7 +925,10 @@
         const mEmail = textoLimpio.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/), mTel = textoLimpio.match(/\b(3\d{9})\b/);
         if (mEmail || mTel) { const nc = [mEmail ? mEmail[0].toLowerCase() : '', mTel ? `+57 ${mTel[1]}` : ''].filter(Boolean).join(' · '); if (nc) { state.emisorCobro.contacto = nc; document.getElementById('cc-emisor-contacto').value = nc; resaltarCampoAuto('cc-emisor-contacto'); } }
         if (/BOGOT[ÁA]/i.test(textoLimpio)) { state.emisorCobro.ciudad = 'Bogotá D.C.'; document.getElementById('cc-ciudad').value = 'Bogotá D.C.'; resaltarCampoAuto('cc-ciudad'); }
-        save(); actualizarEncabezadosTributarios(); renderizarCuentaCobro(); renderizarProforma();
+        save();
+        actualizarEncabezadosTributarios();
+        renderizarCuentaCobro();
+        renderizarProforma();
 
         document.getElementById('box-soporte-rut').classList.add(vencido ? 'box-error' : 'box-ok');
         badge.className = `badge ${vencido ? 'badge-warn' : 'badge-ok'}`;
