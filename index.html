@@ -922,30 +922,37 @@
         soportesEnMemoria.rutValido = true;
         soportesEnMemoria.rutFechaExp = fechaExp || new Date().toISOString().slice(0, 10);
 
-        // 1. Extraer NIT real ignorando números de formulario DIAN (suelen empezar por 14 y tener 11+ dígitos)
+        // 1. Extraer NIT de forma flexible (soporta espacios entre dígitos que mete el PDF de la DIAN)
+        const textoSinEspacios = textoLimpio.replace(/(\d)\s+(?=\d)/g, '$1');
         const candidatos = [];
+
         const mCasilla = textoLimpio.match(
-          /5\.\s*N[úu]mero\s+de\s+Identificaci[oó]n\s+Tributaria(?:\s*\(NIT\))?\s*[:\-]?\s*(\d{7,10})(?:\s*[-–]?\s*(\d))?/i
+          /5\.\s*N[úu]mero\s+de\s+Identificaci[oó]n\s+Tributaria(?:\s*\(NIT\))?\s*[:\-]?\s*([\d\s]{7,18})(?:[-–]\s*(\d))?/i
         );
         if (mCasilla && mCasilla[1]) {
-          candidatos.push(mCasilla[2] ? `${mCasilla[1]}-${mCasilla[2]}` : mCasilla[1]);
+          const base = mCasilla[1].replace(/\D/g, '').slice(0, 10);
+          if (base.length >= 7 && !/^14\d{8}/.test(base)) {
+            candidatos.push(mCasilla[2] ? `${base}-${mCasilla[2]}` : base);
+          }
         }
 
         const regexGeneral = /\b(\d{8,10})\s*[-–]\s*(\d)\b/g;
         let m;
-        while ((m = regexGeneral.exec(textoLimpio)) !== null) {
-          const base = m[1];
-          if (!/^14\d{8}/.test(base)) {
-            candidatos.push(`${base}-${m[2]}`);
+        while ((m = regexGeneral.exec(textoSinEspacios)) !== null) {
+          if (!/^14\d{8}/.test(m[1])) {
+            candidatos.push(`${m[1]}-${m[2]}`);
           }
         }
+
         if (candidatos.length > 0) {
           state.tributario.nit = candidatos[0];
         }
 
-        // 2. Extraer CIIU dinámicamente (cualquier código de 4 dígitos junto a Actividad principal / secundaria / Otras actividades)
+        // 2. Extraer CIIU de forma flexible (casillas 46, 48, 50 o texto de actividad)
         const ciiusDetectados = new Set();
-        const bloquesAct = textoLimpio.match(/(?:46\.\s*C[oó]digo|Actividad\s+principal|Actividad\s+secundaria|Otras\s+actividades)[\s\S]{0,180}/gi) || [];
+        const bloquesAct = textoSinEspacios.match(
+          /(?:46\.|48\.|50\.|C[oó]digo|Actividad\s+principal|Actividad\s+secundaria|Otras\s+actividades)[\s\S]{0,160}/gi
+        ) || [];
         bloquesAct.forEach(bloque => {
           (bloque.match(/\b\d{4}\b/g) || []).forEach(cod => {
             if (!/^20[123]\d$/.test(cod) && cod !== '0000' && cod !== '0001') {
@@ -954,8 +961,8 @@
           });
         });
 
-        // Respaldo amplio por si el PDF altera el orden de columnas
-        (textoLimpio.match(/\b(7310|7420|7410|7490|5911|5912|5913|5914|5920|6201|6202|6311|7020|8230|8553|8559|900[1-9])\b/g) || [])
+        // Respaldo de códigos comunes del sector creativo/audiovisual
+        (textoSinEspacios.match(/\b(7310|7420|7410|7490|5911|5912|5913|5914|5920|6201|6202|6311|7020|8230|8553|8559|900[1-9])\b/g) || [])
           .forEach(cod => ciiusDetectados.add(cod));
 
         if (ciiusDetectados.size > 0) {
@@ -976,7 +983,7 @@
 
         // 4. Extraer Contacto y Ciudad del Emisor
         const mEmail = textoLimpio.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-        const mTel = textoLimpio.match(/\b(3\d{9})\b/);
+        const mTel = textoSinEspacios.match(/\b(3\d{9})\b/);
         if (mEmail || mTel) {
           const nc = [mEmail ? mEmail[0].toLowerCase() : '', mTel ? `+57 ${mTel[1]}` : ''].filter(Boolean).join(' · ');
           if (nc) {
@@ -1354,6 +1361,16 @@
             data.soportesVigencia.forEach(s => {
               const [tipoDoc, nombreArc, fechaCargaRaw, detalle, , estadoAlerta] = s;
               if (!tipoDoc) return;
+
+              // Sincronizar NIT y CIIU desde la fila RUT DIAN si viene con datos reales
+              if (tipoDoc === 'RUT DIAN' && detalle && String(detalle).trim() !== 'NIT') {
+                const mNit = String(detalle).match(/\b(\d{7,10}(?:-\d)?)\b/);
+                if (mNit && !state.tributario.nit) state.tributario.nit = mNit[1];
+                const mCiiu = String(detalle).match(/CIIU[:\s]+([\d\s\/]+)/i);
+                if (mCiiu && !state.tributario.ciiu) state.tributario.ciiu = mCiiu[1].trim();
+                actualizarEncabezadosTributarios();
+              }
+
               if (String(estadoAlerta || '').includes('⚠')) {
                 alertasLocales.push(`• <strong>${tipoDoc}</strong>: ${estadoAlerta} (Fecha doc: ${String(fechaCargaRaw).slice(0, 10)})`);
               } else if (tipoDoc === 'Planilla Seguridad Social (PILA)' && !String(detalle || '').includes(mesActual)) {
