@@ -121,6 +121,11 @@
     .rut-parsed-pill { background: rgba(104, 184, 132, 0.12); border: 1px solid rgba(104, 184, 132, 0.35); color: var(--green); padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; font-family: 'DM Mono', monospace; display: none; line-height: 1.45; }
     .rut-error-pill { background: rgba(224, 90, 90, 0.14); border: 1px solid rgba(224, 90, 90, 0.45); color: #F59B9B; padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; font-family: 'DM Mono', monospace; display: none; line-height: 1.45; }
 
+    .rut-readonly-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .rut-readonly-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+    .rut-readonly-item span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-bottom: 4px; }
+    .rut-readonly-item strong { font-size: 0.96rem; color: var(--text); font-family: 'DM Mono', monospace; }
+
     @media (max-width: 980px) { .form-grid-cotizador { grid-template-columns: repeat(2, 1fr); } .form-grid-cotizador button { grid-column: 1 / -1; } .form-grid-aprendizaje { grid-template-columns: repeat(2, 1fr); } .form-grid-aprendizaje button { grid-column: 1 / -1; } }
     @media (max-width: 768px) { .container { padding: 16px 12px; } header { flex-direction: column; align-items: flex-start; } .brand h1 { font-size: 1.45rem; } .top-controls { width: 100%; } .top-controls .pill { flex: 1 1 auto; justify-content: space-between; } .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 10px; -webkit-overflow-scrolling: touch; } .tab-btn { flex: 0 0 auto; padding: 8px 14px; font-size: 0.84rem; } .card { padding: 16px 14px; } .form-grid-externos, .form-grid-sheets { grid-template-columns: 1fr; } .proforma-box { padding: 20px 16px; } .proforma-totals { max-width: 100%; } .cc-sign-area { grid-template-columns: 1fr; gap: 28px; } }
     @media (max-width: 480px) { .form-grid-cotizador, .form-grid-aprendizaje { grid-template-columns: 1fr; } .kpi strong { font-size: 1.15rem; } }
@@ -142,7 +147,7 @@
     <header>
       <div class="brand">
         <h1>Cotizador <span>iBamen</span></h1>
-        <p id="header-subtitulo-rut">Realizador Audiovisual & Fotógrafo · NIT 1083008440-7 · No Responsable de IVA</p>
+        <p id="header-subtitulo-rut">Realizador Audiovisual & Fotógrafo · Carga tu RUT en Cuentas de Cobro</p>
       </div>
       <div class="top-controls">
         <div class="pill">TRM: <strong id="lbl-trm">$4,250</strong> <span id="lbl-trm-src" style="font-size:0.72rem; color:var(--text-muted)">(Base)</span></div>
@@ -332,7 +337,7 @@
         <div class="card-header-flex">
           <div>
             <h2>Soportes Tributarios, Bancarios y Seguridad Social (Validación Automática)</h2>
-            <p class="desc" style="margin-bottom:0;">Cada campo verifica el contenido interno y la fecha real de expedición del PDF.</p>
+            <p class="desc" style="margin-bottom:0;">Cada vez que cargas un <strong>RUT</strong> nuevo, toda tu información tributaria (NIT, CIIU, régimen, contacto y ciudad) se actualiza sola.</p>
           </div>
           <div class="card-actions-flex">
             <button class="btn btn-ghost btn-sm" onclick="subirSoportesADrive()">☁ Subir Soportes a Drive Ahora</button>
@@ -346,7 +351,7 @@
               <span id="badge-rut-estado" class="badge badge-warn">Sin cargar</span>
             </div>
             <input type="file" id="file-rut-pdf" accept="application/pdf" onchange="procesarRutPDF(event)">
-            <span id="lbl-rut-info" class="soporte-status">Valida formato DIAN, fecha de generación, NIT, CIIU y responsabilidad de IVA.</span>
+            <span id="lbl-rut-info" class="soporte-status">Actualiza automáticamente NIT, CIIU, régimen de IVA, contacto y ciudad.</span>
             <div id="rut-parsed-summary" class="rut-parsed-pill"></div>
             <div id="rut-error-summary" class="rut-error-pill"></div>
           </div>
@@ -444,11 +449,20 @@
       </div>
     </section>
 
-    <!-- TAB 6: TRIBUTARIO CALIBRADO CON RUT -->
+    <!-- TAB 6: TRIBUTARIO (100% SOLO LECTURA DESDE EL RUT) -->
     <section id="tab-tributario" class="tab-panel">
       <div class="card">
-        <h2 id="titulo-tributario-rut">Perfil Tributario (RUT: 1083008440-7 · CIIU 7310 / 7420)</h2>
-        <p id="desc-tributario-rut" class="desc">Configurado como Persona Natural · No Responsable de IVA (Código 49) domiciliado en Bogotá D.C.</p>
+        <div class="card-header-flex">
+          <h2 id="titulo-tributario-rut">Perfil Tributario (Sincronizado desde el RUT)</h2>
+          <button class="btn btn-ghost btn-sm" onclick="abrirTab('tab-cobros', document.getElementById('nav-tab-cobros'))">↻ Actualizar cargando RUT</button>
+        </div>
+        <p id="desc-tributario-rut" class="desc">Toda esta información se actualiza únicamente al cargar tu PDF del RUT en <strong>4. Cuentas de Cobro</strong>.</p>
+        <div class="rut-readonly-grid">
+          <div class="rut-readonly-item"><span>NIT / Identificación</span><strong id="ro-rut-nit">Pendiente cargar RUT</strong></div>
+          <div class="rut-readonly-item"><span>Actividad Económica (CIIU)</span><strong id="ro-rut-ciiu">Pendiente cargar RUT</strong></div>
+          <div class="rut-readonly-item"><span>Régimen / IVA</span><strong id="ro-rut-regimen">Pendiente cargar RUT</strong></div>
+          <div class="rut-readonly-item"><span>Ciudad (RUT)</span><strong id="ro-rut-ciudad">Bogotá D.C.</strong></div>
+        </div>
         <div class="grid">
           <div class="field"><label>Perfil de Retención del Cliente</label>
             <select id="trib-perfil" onchange="aplicarPerfilTributario()">
@@ -527,7 +541,7 @@
       clienteActual: { nombre: 'Cliente Comercial', empresa: 'Marca S.A.S.' },
       modoCotizacion: 'unificada', descOverride: 'auto',
       finanzas: { user: 1300000, wife: 3200000, hogar: 4800000, meta: 2000000, subs: 126044, horas: 120, margen: 20 },
-      tributario: { perfil: 'prod_4', rf: 4.0, ica: 0.966, uvt: 52374, grossup: true, nit: '1083008440-7', ciiu: '7310 / 7420', regimen: 'No Responsable de IVA (Código 49)', responsabilidades: ['05 - Impto. renta y complementarios', '49 - No responsable de IVA'] },
+      tributario: { perfil: 'prod_4', rf: 4.0, ica: 0.966, uvt: 52374, grossup: true, nit: '', ciiu: '', regimen: 'No Responsable de IVA (Código 49)', responsabilidades: [] },
       equipos: [
         { nombre: 'Fujifilm X-H2S (Cuerpo)', valor: 12500000, vida: 60, residual: 0.20, uso: 1.0 },
         { nombre: 'Xiaomi 17T Pro', valor: 4000000, vida: 36, residual: 0.15, uso: 0.5 },
@@ -553,8 +567,8 @@
     if (!state.clienteActual) state.clienteActual = { nombre: 'Cliente Comercial', empresa: 'Marca S.A.S.' };
     if (!Array.isArray(state.historialCotizaciones)) state.historialCotizaciones = [];
     if (!state.borradoresGuardados) state.borradoresGuardados = {};
-    if (!state.tributario.nit) state.tributario.nit = '1083008440-7';
-    if (!state.tributario.ciiu) state.tributario.ciiu = '7310 / 7420';
+    if (state.tributario.nit === undefined) state.tributario.nit = '';
+    if (state.tributario.ciiu === undefined) state.tributario.ciiu = '';
     if (!state.tributario.regimen) state.tributario.regimen = 'No Responsable de IVA (Código 49)';
     if (!state.emisorCobro) state.emisorCobro = { nombreLegal: 'Cristian Camilo Ibáñez Méndez', banco: 'Bancolombia', tipoCuenta: 'Ahorros', numCuenta: '', contacto: 'cristian@ibamen.com · +57 300 000 0000', ciudad: 'Bogotá D.C.', ultimoConsecutivo: 13 };
     if (state.finanzas.margen === undefined) state.finanzas.margen = 20;
@@ -781,8 +795,9 @@
 
     function renderizarProforma() {
       const esEN = document.getElementById('cli-idioma').value === 'en', cliente = document.getElementById('cli-nombre').value, empresa = document.getElementById('cli-empresa').value, logoPos = document.getElementById('brand-logo-pos').value, nombreMarca = state.marca.nombre || 'Cristian iBamen', logoSrc = state.marca.logoData, est = calcularEstructuraCotizacion(), codigoPropuesta = state.ultimaCotizacionId || obtenerProximoCodigo();
+      const nitMostrar = state.tributario.nit || 'Pendiente RUT';
       let brandHTML = (logoSrc && logoPos !== 'no') ? `<img src="${logoSrc}" alt="${nombreMarca}" class="proforma-logo">` : '';
-      brandHTML += (logoPos !== 'solo' || !logoSrc) ? `<div><h3>${nombreMarca}</h3><p style="font-size:0.85rem; color:#555;">${esEN ? `Audiovisual Producer & Photographer · NIT ${state.tributario.nit}` : `Realizador Audiovisual & Fotógrafo · NIT ${state.tributario.nit}`}</p></div>` : `<div><p style="font-size:0.85rem; color:#555;">${esEN ? `Audiovisual Producer & Photographer · NIT ${state.tributario.nit}` : `Realizador Audiovisual & Fotógrafo · NIT ${state.tributario.nit}`}</p></div>`;
+      brandHTML += (logoPos !== 'solo' || !logoSrc) ? `<div><h3>${nombreMarca}</h3><p style="font-size:0.85rem; color:#555;">${esEN ? `Audiovisual Producer & Photographer · NIT ${nitMostrar}` : `Realizador Audiovisual & Fotógrafo · NIT ${nitMostrar}`}</p></div>` : `<div><p style="font-size:0.85rem; color:#555;">${esEN ? `Audiovisual Producer & Photographer · NIT ${nitMostrar}` : `Realizador Audiovisual & Fotógrafo · NIT ${nitMostrar}`}</p></div>`;
 
       let cuerpoProforma = '';
       if (state.modoCotizacion === 'comparativa' && est.gruposEvaluados.length > 0) {
@@ -888,7 +903,7 @@
       const file = event.target.files[0]; if (!file) return;
       limpiarEstadoSoporte('rut');
       const lblInfo = document.getElementById('lbl-rut-info'), badge = document.getElementById('badge-rut-estado'), summaryBox = document.getElementById('rut-parsed-summary');
-      lblInfo.textContent = 'Verificando autenticidad y fecha de generación del RUT...';
+      lblInfo.textContent = 'Extrayendo información tributaria completa del RUT...';
       try {
         const textoLimpio = await extraerTextoPDF(file);
         const tieneMarcadorDian = /(registro\s+[uú]nico\s+tributario|direcci[oó]n\s+de\s+impuestos\s+y\s+aduanas\s+nacionales|\bdian\b|responsabilidades,\s*calidades\s+y\s+atributos|formulario\s*001)/i.test(textoLimpio);
@@ -907,7 +922,7 @@
         soportesEnMemoria.rutValido = true;
         soportesEnMemoria.rutFechaExp = fechaExp || new Date().toISOString().slice(0, 10);
 
-        // Buscar NIT real ignorando números de formulario DIAN (suelen empezar por 14 y tener 11+ dígitos)
+        // 1. Extraer NIT real ignorando números de formulario DIAN (suelen empezar por 14 y tener 11+ dígitos)
         const candidatos = [];
         const mCasilla = textoLimpio.match(
           /5\.\s*N[úu]mero\s+de\s+Identificaci[oó]n\s+Tributaria(?:\s*\(NIT\))?\s*[:\-]?\s*(\d{7,10})(?:\s*[-–]?\s*(\d))?/i
@@ -924,24 +939,58 @@
             candidatos.push(`${base}-${m[2]}`);
           }
         }
-
-        const nitBaseActual = '1083008440';
-        const mDirecto = textoLimpio.match(new RegExp(`\\b(${nitBaseActual})\\s*[-–]?\\s*(\\d)?\\b`));
-        if (mDirecto) {
-          state.tributario.nit = mDirecto[2] ? `${mDirecto[1]}-${mDirecto[2]}` : '1083008440-7';
-        } else if (candidatos.length > 0) {
+        if (candidatos.length > 0) {
           state.tributario.nit = candidatos[0];
         }
 
-        const ciius = [...new Set((textoLimpio.match(/\b(7310|7420|5911|5912|5913|5914|900[1-9]|7410|7490|6201|8559)\b/g) || []))]; if (ciius.length > 0) state.tributario.ciiu = ciius.join(' / ');
+        // 2. Extraer CIIU dinámicamente (cualquier código de 4 dígitos junto a Actividad principal / secundaria / Otras actividades)
+        const ciiusDetectados = new Set();
+        const bloquesAct = textoLimpio.match(/(?:46\.\s*C[oó]digo|Actividad\s+principal|Actividad\s+secundaria|Otras\s+actividades)[\s\S]{0,180}/gi) || [];
+        bloquesAct.forEach(bloque => {
+          (bloque.match(/\b\d{4}\b/g) || []).forEach(cod => {
+            if (!/^20[123]\d$/.test(cod) && cod !== '0000' && cod !== '0001') {
+              ciiusDetectados.add(cod);
+            }
+          });
+        });
+
+        // Respaldo amplio por si el PDF altera el orden de columnas
+        (textoLimpio.match(/\b(7310|7420|7410|7490|5911|5912|5913|5914|5920|6201|6202|6311|7020|8230|8553|8559|900[1-9])\b/g) || [])
+          .forEach(cod => ciiusDetectados.add(cod));
+
+        if (ciiusDetectados.size > 0) {
+          state.tributario.ciiu = [...ciiusDetectados].slice(0, 4).join(' / ');
+        }
+
+        // 3. Extraer Responsabilidades / Régimen IVA
         const resp = [];
         if (/05\s*[-–]?\s*Impto\.?\s+renta/i.test(textoLimpio)) resp.push('05 - Impto. renta y complementarios');
-        if (/48\s*[-–]?\s*Impuesto\s+sobre\s+las\s+ventas/i.test(textoLimpio)) { resp.push('48 - Responsable de IVA'); state.tributario.regimen = 'Responsable de IVA (Código 48)'; }
-        else if (/49\s*[-–]?\s*No\s+responsable\s+de\s+IVA/i.test(textoLimpio) || /\b49\b/.test(textoLimpio)) { resp.push('49 - No responsable de IVA'); state.tributario.regimen = 'No Responsable de IVA (Código 49)'; }
+        if (/48\s*[-–]?\s*Impuesto\s+sobre\s+las\s+ventas/i.test(textoLimpio)) {
+          resp.push('48 - Responsable de IVA');
+          state.tributario.regimen = 'Responsable de IVA (Código 48)';
+        } else if (/49\s*[-–]?\s*No\s+responsable\s+de\s+IVA/i.test(textoLimpio) || /\b49\b/.test(textoLimpio)) {
+          resp.push('49 - No responsable de IVA');
+          state.tributario.regimen = 'No Responsable de IVA (Código 49)';
+        }
         if (resp.length > 0) state.tributario.responsabilidades = resp;
-        const mEmail = textoLimpio.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/), mTel = textoLimpio.match(/\b(3\d{9})\b/);
-        if (mEmail || mTel) { const nc = [mEmail ? mEmail[0].toLowerCase() : '', mTel ? `+57 ${mTel[1]}` : ''].filter(Boolean).join(' · '); if (nc) { state.emisorCobro.contacto = nc; document.getElementById('cc-emisor-contacto').value = nc; resaltarCampoAuto('cc-emisor-contacto'); } }
-        if (/BOGOT[ÁA]/i.test(textoLimpio)) { state.emisorCobro.ciudad = 'Bogotá D.C.'; document.getElementById('cc-ciudad').value = 'Bogotá D.C.'; resaltarCampoAuto('cc-ciudad'); }
+
+        // 4. Extraer Contacto y Ciudad del Emisor
+        const mEmail = textoLimpio.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+        const mTel = textoLimpio.match(/\b(3\d{9})\b/);
+        if (mEmail || mTel) {
+          const nc = [mEmail ? mEmail[0].toLowerCase() : '', mTel ? `+57 ${mTel[1]}` : ''].filter(Boolean).join(' · ');
+          if (nc) {
+            state.emisorCobro.contacto = nc;
+            document.getElementById('cc-emisor-contacto').value = nc;
+            resaltarCampoAuto('cc-emisor-contacto');
+          }
+        }
+        if (/BOGOT[ÁA]/i.test(textoLimpio)) {
+          state.emisorCobro.ciudad = 'Bogotá D.C.';
+          document.getElementById('cc-ciudad').value = 'Bogotá D.C.';
+          resaltarCampoAuto('cc-ciudad');
+        }
+
         save();
         actualizarEncabezadosTributarios();
         renderizarCuentaCobro();
@@ -953,8 +1002,11 @@
         lblInfo.textContent = `Documento válido: ${file.name}`;
         summaryBox.style.display = 'block';
         const txtFecha = fechaExp ? `${fechaExp} (hace ${diasAntiguedad} días)` : 'No detectada en texto (usando fecha hoy)';
-        summaryBox.innerHTML = `<strong>${vencido ? '⚠ RUT antiguo (recomendado descargar copia reciente):' : '✓ RUT DIAN verificado y vigente:'}</strong><br>• Expedición PDF: <strong>${txtFecha}</strong><br>• NIT: <strong>${state.tributario.nit}</strong> · CIIU: <strong>${state.tributario.ciiu}</strong><br>• Régimen: <strong>${state.tributario.regimen}</strong>`;
-      } catch { soportesEnMemoria.rutValido = false; marcarErrorSoporte('rut', 'No se pudo leer el contenido del PDF.'); }
+        summaryBox.innerHTML = `<strong>${vencido ? '⚠ RUT antiguo (recomendado descargar copia reciente):' : '✓ Perfil tributario actualizado desde el RUT:'}</strong><br>• Expedición PDF: <strong>${txtFecha}</strong><br>• NIT: <strong>${state.tributario.nit || 'No detectado'}</strong> · CIIU: <strong>${state.tributario.ciiu || 'No detectado'}</strong><br>• Régimen: <strong>${state.tributario.regimen}</strong>`;
+      } catch {
+        soportesEnMemoria.rutValido = false;
+        marcarErrorSoporte('rut', 'No se pudo leer el contenido del PDF.');
+      }
     }
 
     async function procesarCertificacionBancaria(event) {
@@ -985,7 +1037,7 @@
         soportesEnMemoria.bancoFechaExp = fechaExp || new Date().toISOString().slice(0, 10);
 
         let tipoDetectado = /NEQUI|BRE-B|LLAVE/i.test(texto) || bancoDetectado === 'Nequi' || bancoDetectado === 'Daviplata' ? 'Nequi / Bre-B' : (/CORRIENTE/i.test(texto) ? 'Corriente' : (/AHORROS?/i.test(texto) ? 'Ahorros' : ''));
-        const nitSinDv = (state.tributario.nit || '1083008440').split('-')[0];
+        const nitSinDv = (state.tributario.nit || '').split('-')[0];
         let cuentaDetectada = '';
         const patrones = [/(?:CUENTA|N[ÚU]MERO|AHORROS|CORRIENTE|PRODUCTO|NO\.?|N°)\s*(?:DE\s+(?:AHORROS|CORRIENTE|CUENTA))?\s*[:#-]?\s*([0-9][0-9\s-]{7,18}[0-9])/i, /\b(\d{3}[-\s]?\d{6}[-\s]?\d{2})\b/, /\b(\d{9,14})\b/g];
         for (const pat of patrones) {
@@ -1065,14 +1117,36 @@
     }
 
     function actualizarEncabezadosTributarios() {
-      const sub = document.getElementById('header-subtitulo-rut'), tit = document.getElementById('titulo-tributario-rut'), desc = document.getElementById('desc-tributario-rut');
-      if (sub) sub.textContent = `Realizador Audiovisual & Fotógrafo · NIT ${state.tributario.nit} · ${state.tributario.regimen}`;
-      if (tit) tit.textContent = `Perfil Tributario (RUT: ${state.tributario.nit} · CIIU ${state.tributario.ciiu})`;
-      if (desc) desc.textContent = `Configurado como Persona Natural · ${state.tributario.regimen} domiciliado en ${state.emisorCobro.ciudad || 'Bogotá D.C.'}.`;
+      const nitTxt = state.tributario.nit || 'Pendiente cargar RUT';
+      const ciiuTxt = state.tributario.ciiu || 'Pendiente cargar RUT';
+      const regTxt = state.tributario.regimen || 'Pendiente cargar RUT';
+      const ciudadTxt = state.emisorCobro.ciudad || 'Bogotá D.C.';
+
+      const sub = document.getElementById('header-subtitulo-rut');
+      const tit = document.getElementById('titulo-tributario-rut');
+      const desc = document.getElementById('desc-tributario-rut');
+
+      if (sub) sub.textContent = state.tributario.nit
+        ? `Realizador Audiovisual & Fotógrafo · NIT ${nitTxt} · ${regTxt}`
+        : `Realizador Audiovisual & Fotógrafo · Carga tu RUT en Cuentas de Cobro`;
+      if (tit) tit.textContent = state.tributario.nit
+        ? `Perfil Tributario (RUT: ${nitTxt}${state.tributario.ciiu ? ` · CIIU ${ciiuTxt}` : ''})`
+        : `Perfil Tributario (Sincronizado desde el RUT)`;
+      if (desc) desc.textContent = `Datos de solo lectura extraídos automáticamente de tu PDF del RUT domiciliado en ${ciudadTxt}.`;
+
+      const roNit = document.getElementById('ro-rut-nit');
+      const roCiiu = document.getElementById('ro-rut-ciiu');
+      const roReg = document.getElementById('ro-rut-regimen');
+      const roCiu = document.getElementById('ro-rut-ciudad');
+
+      if (roNit) roNit.textContent = nitTxt;
+      if (roCiiu) roCiiu.textContent = ciiuTxt;
+      if (roReg) roReg.textContent = regTxt;
+      if (roCiu) roCiu.textContent = ciudadTxt;
     }
 
     // CUENTAS DE COBRO
-    function guardarEmisorLocal() { state.emisorCobro.ciudad = document.getElementById('cc-ciudad').value; state.emisorCobro.banco = document.getElementById('cc-banco').value; state.emisorCobro.tipoCuenta = document.getElementById('cc-tipo-cuenta').value; state.emisorCobro.numCuenta = document.getElementById('cc-num-cuenta').value; state.emisorCobro.contacto = document.getElementById('cc-emisor-contacto').value; save(); }
+    function guardarEmisorLocal() { state.emisorCobro.ciudad = document.getElementById('cc-ciudad').value; state.emisorCobro.banco = document.getElementById('cc-banco').value; state.emisorCobro.tipoCuenta = document.getElementById('cc-tipo-cuenta').value; state.emisorCobro.numCuenta = document.getElementById('cc-num-cuenta').value; state.emisorCobro.contacto = document.getElementById('cc-emisor-contacto').value; save(); actualizarEncabezadosTributarios(); }
     function cambiarModoCuentaCobro(modo) {
       const btnDir = document.getElementById('btn-cc-modo-directa'), btnCot = document.getElementById('btn-cc-modo-cotizacion'), barImp = document.getElementById('cc-import-bar');
       if (modo === 'cotizacion') { btnCot.classList.add('active'); btnDir.classList.remove('active'); barImp.style.display = 'flex'; actualizarSelectorCotizacionesCobro(); }
@@ -1106,16 +1180,18 @@
     function renderizarCuentaCobro() {
       const zona = document.getElementById('zona-cuenta-cobro'), kpi = document.getElementById('kpis-cuenta-cobro'); if (!zona || !kpi) return;
       const t = calcularTotalesCuentaCobro();
+      const nitMostrar = state.tributario.nit || '[Cargar RUT]';
+      const ciiuMostrar = state.tributario.ciiu || '[Cargar RUT]';
       kpi.innerHTML = `<div class="kpi"><span>Base Cobro (Subtotal - Desc.)</span><strong>${formatCOP(t.baseGravable)}</strong></div><div class="kpi"><span>Retefuente (${t.rfPct}%)</span><strong style="color:var(--warn);">-${formatCOP(t.valRf)}</strong></div><div class="kpi"><span>ReteICA (${t.icaPct}%)</span><strong style="color:var(--warn);">-${formatCOP(t.valIca)}</strong></div><div class="kpi gold"><span>Neto a Recibir en Cuenta</span><strong>${formatCOP(t.netoRecibir)}</strong></div>`;
       const numCC = document.getElementById('cc-numero').value.trim() || 'CC-14', fechaRaw = document.getElementById('cc-fecha').value || new Date().toISOString().slice(0, 10), ciudad = document.getElementById('cc-ciudad').value.trim() || 'Bogotá D.C.', refCot = document.getElementById('cc-cot-ref').value.trim();
       const cliNombre = document.getElementById('cc-cli-nombre').value.trim() || 'NOMBRE / RAZÓN SOCIAL DEL CLIENTE', cliTipoDoc = document.getElementById('cc-cli-tipodoc').value, cliDoc = document.getElementById('cc-cli-doc').value.trim() || '000.000.000-0', cliDir = document.getElementById('cc-cli-dir').value.trim(), cliEmail = document.getElementById('cc-cli-email').value.trim(), cliTel = document.getElementById('cc-cli-tel').value.trim();
       const concepto = document.getElementById('cc-concepto').value.trim() || 'Servicios profesionales de producción audiovisual y/o fotografía.', banco = document.getElementById('cc-banco').value.trim() || 'Bancolombia', tipoCuenta = document.getElementById('cc-tipo-cuenta').value, numCuenta = document.getElementById('cc-num-cuenta').value.trim() || '[Pendiente número de cuenta]', contactoEmisor = document.getElementById('cc-emisor-contacto').value.trim();
       const logoPos = document.getElementById('brand-logo-pos').value, nombreMarca = state.marca.nombre || 'Cristian iBamen', logoSrc = state.marca.logoData;
       let brandHTML = (logoSrc && logoPos !== 'no') ? `<img src="${logoSrc}" alt="${nombreMarca}" class="proforma-logo">` : '';
-      brandHTML += `<div><h3>${nombreMarca}</h3><p style="font-size:0.84rem; color:#555;">Cristian Camilo Ibáñez Méndez · C.C. / NIT ${state.tributario.nit}</p><p style="font-size:0.8rem; color:#666;">${contactoEmisor}</p></div>`;
+      brandHTML += `<div><h3>${nombreMarca}</h3><p style="font-size:0.84rem; color:#555;">Cristian Camilo Ibáñez Méndez · C.C. / NIT ${nitMostrar}</p><p style="font-size:0.8rem; color:#666;">${contactoEmisor}</p></div>`;
       const textoAnexoPila = soportesEnMemoria.pilaValido ? ` y planilla de seguridad social PILA (${soportesEnMemoria.pilaOperador} · Periodo ${soportesEnMemoria.pilaPeriodo}${soportesEnMemoria.pilaNumero !== 'Verificada' ? ` · N.° ${soportesEnMemoria.pilaNumero}` : ''}).` : ' y soporte de seguridad social.';
 
-      zona.innerHTML = `<div class="proforma-header"><div class="proforma-brand">${brandHTML}</div><div style="text-align:right;"><strong style="font-size:1.1rem; letter-spacing:0.04em;">CUENTA DE COBRO</strong><p style="font-size:1rem; color:#141412; font-family:'DM Mono', monospace; font-weight:700;">N.° ${numCC}</p><p style="font-size:0.82rem; color:#555;">${ciudad}, ${fechaRaw}</p>${refCot ? `<p style="font-size:0.78rem; color:#666; font-family:'DM Mono', monospace;">Ref: ${refCot}</p>` : ''}</div></div><div style="margin-bottom:22px; padding:14px 16px; border:1px solid #e2e0d8; border-radius:6px; background:#faf9f5;"><p style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:#666; margin-bottom:4px;"><strong>DEBE A:</strong></p><p style="font-size:1.05rem; font-weight:700; color:#141412;">${cliNombre}</p><p style="font-size:0.88rem; color:#333;"><strong>${cliTipoDoc}:</strong> ${cliDoc}${cliDir ? ` · <strong>Ciudad/Dir:</strong> ${cliDir}` : ''}</p>${(cliEmail || cliTel) ? `<p style="font-size:0.84rem; color:#555;">${cliEmail ? `Email: ${cliEmail}` : ''}${cliEmail && cliTel ? ' · ' : ''}${cliTel ? `Tel: ${cliTel}` : ''}</p>` : ''}</div><div style="margin-bottom:18px;"><p style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.06em; color:#666; margin-bottom:6px;"><strong>POR CONCEPTO DE:</strong></p><div style="padding:14px 16px; border:1px solid #e2e0d8; border-radius:6px; font-size:0.95rem; color:#141412; white-space:pre-line;">${concepto}</div></div><div class="proforma-totals"><div class="proforma-row"><span>Valor del Servicio:</span><span>${formatCOP(t.subtotal)}</span></div>${t.descuento > 0 ? `<div class="proforma-row discount"><span>Descuento Aplicado:</span><span>-${formatCOP(t.descuento)}</span></div>` : ''}${t.valRf > 0 ? `<div class="proforma-row"><span>Menos Retención en la Fuente (${t.rfPct}%):</span><span>-${formatCOP(t.valRf)}</span></div>` : ''}${t.valIca > 0 ? `<div class="proforma-row"><span>Menos ReteICA (${t.icaPct}%):</span><span>-${formatCOP(t.valIca)}</span></div>` : ''}<div class="proforma-row grand"><span>TOTAL A PAGAR:</span><span>${formatCOP(t.netoRecibir)}</span></div></div><div class="cc-bank-box"><strong>Datos para Transferencia o Pago:</strong><br>Titular: <strong>Cristian Camilo Ibáñez Méndez</strong> · C.C. / NIT <strong>${state.tributario.nit}</strong><br>Entidad: <strong>${banco}</strong> · Tipo: <strong>${tipoCuenta}</strong> · Número / Llave: <strong>${numCuenta}</strong></div><div class="cc-legal-box"><strong>Declaración Tributaria y de Seguridad Social:</strong><br>Certifico bajo la gravedad de juramento que soy persona natural <strong>${state.tributario.regimen}</strong> conforme al artículo 437 del Estatuto Tributario (Actividad económica CIIU ${state.tributario.ciiu}), y que para la ejecución de los servicios cobrados no he contratado ni vinculado dos (2) o más trabajadores asociados a la actividad, solicitando la aplicación de la tabla de retención del Art. 383 E.T. cuando corresponda. Se adjunta copia actualizada del RUT, certificación bancaria${textoAnexoPila}</div><div class="cc-sign-area"><div class="cc-sign-line"><strong>Cristian Camilo Ibáñez Méndez</strong><br>C.C. / NIT ${state.tributario.nit}<br><em>Firma del Emisor</em></div><div class="cc-sign-line"><strong>Recibido / Aprobado por:</strong><br>${cliNombre}<br><em>Firma y Sello</em></div></div>`;
+      zona.innerHTML = `<div class="proforma-header"><div class="proforma-brand">${brandHTML}</div><div style="text-align:right;"><strong style="font-size:1.1rem; letter-spacing:0.04em;">CUENTA DE COBRO</strong><p style="font-size:1rem; color:#141412; font-family:'DM Mono', monospace; font-weight:700;">N.° ${numCC}</p><p style="font-size:0.82rem; color:#555;">${ciudad}, ${fechaRaw}</p>${refCot ? `<p style="font-size:0.78rem; color:#666; font-family:'DM Mono', monospace;">Ref: ${refCot}</p>` : ''}</div></div><div style="margin-bottom:22px; padding:14px 16px; border:1px solid #e2e0d8; border-radius:6px; background:#faf9f5;"><p style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:#666; margin-bottom:4px;"><strong>DEBE A:</strong></p><p style="font-size:1.05rem; font-weight:700; color:#141412;">${cliNombre}</p><p style="font-size:0.88rem; color:#333;"><strong>${cliTipoDoc}:</strong> ${cliDoc}${cliDir ? ` · <strong>Ciudad/Dir:</strong> ${cliDir}` : ''}</p>${(cliEmail || cliTel) ? `<p style="font-size:0.84rem; color:#555;">${cliEmail ? `Email: ${cliEmail}` : ''}${cliEmail && cliTel ? ' · ' : ''}${cliTel ? `Tel: ${cliTel}` : ''}</p>` : ''}</div><div style="margin-bottom:18px;"><p style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.06em; color:#666; margin-bottom:6px;"><strong>POR CONCEPTO DE:</strong></p><div style="padding:14px 16px; border:1px solid #e2e0d8; border-radius:6px; font-size:0.95rem; color:#141412; white-space:pre-line;">${concepto}</div></div><div class="proforma-totals"><div class="proforma-row"><span>Valor del Servicio:</span><span>${formatCOP(t.subtotal)}</span></div>${t.descuento > 0 ? `<div class="proforma-row discount"><span>Descuento Aplicado:</span><span>-${formatCOP(t.descuento)}</span></div>` : ''}${t.valRf > 0 ? `<div class="proforma-row"><span>Menos Retención en la Fuente (${t.rfPct}%):</span><span>-${formatCOP(t.valRf)}</span></div>` : ''}${t.valIca > 0 ? `<div class="proforma-row"><span>Menos ReteICA (${t.icaPct}%):</span><span>-${formatCOP(t.valIca)}</span></div>` : ''}<div class="proforma-row grand"><span>TOTAL A PAGAR:</span><span>${formatCOP(t.netoRecibir)}</span></div></div><div class="cc-bank-box"><strong>Datos para Transferencia o Pago:</strong><br>Titular: <strong>Cristian Camilo Ibáñez Méndez</strong> · C.C. / NIT <strong>${nitMostrar}</strong><br>Entidad: <strong>${banco}</strong> · Tipo: <strong>${tipoCuenta}</strong> · Número / Llave: <strong>${numCuenta}</strong></div><div class="cc-legal-box"><strong>Declaración Tributaria y de Seguridad Social:</strong><br>Certifico bajo la gravedad de juramento que soy persona natural <strong>${state.tributario.regimen}</strong> conforme al artículo 437 del Estatuto Tributario (Actividad económica CIIU ${ciiuMostrar}), y que para la ejecución de los servicios cobrados no he contratado ni vinculado dos (2) o más trabajadores asociados a la actividad, solicitando la aplicación de la tabla de retención del Art. 383 E.T. cuando corresponda. Se adjunta copia actualizada del RUT, certificación bancaria${textoAnexoPila}</div><div class="cc-sign-area"><div class="cc-sign-line"><strong>Cristian Camilo Ibáñez Méndez</strong><br>C.C. / NIT ${nitMostrar}<br><em>Firma del Emisor</em></div><div class="cc-sign-line"><strong>Recibido / Aprobado por:</strong><br>${cliNombre}<br><em>Firma y Sello</em></div></div>`;
     }
 
     async function guardarCuentaCobroEnSheets() {
