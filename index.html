@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <!-- ========================================================================
+       BLOQUE 1: CONFIGURACIÓN GENERAL, FUENTES Y LIBRERÍAS EXTERNAS
+       - Fuentes: Playfair Display (títulos), Plus Jakarta Sans (texto), DM Mono (datos)
+       - Librerías: pdf.js (leer PDFs), html2pdf (generar PDF), pdf-lib (unir anexos)
+       ======================================================================== -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cotizador & Cobros · Cristian iBamen</title>
@@ -9,6 +14,11 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <!-- ========================================================================
+       BLOQUE 2: ESTILOS VISUALES (CSS)
+       Controla colores, tipografías, tarjetas, tablas, botones, modo móvil e impresión.
+       ======================================================================== -->
   <style>
     :root {
       --bg: #141412; --surface: #1E1D1A; --surface2: #272520; --border: #33302A;
@@ -19,6 +29,7 @@
     body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.5; padding-bottom: 60px; }
     .container { max-width: 1220px; margin: 0 auto; padding: 24px 20px; }
 
+    /* Encabezado y controles superiores (TRM, Moneda, Estado Sheets) */
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; }
     .brand h1 { font-family: 'Playfair Display', serif; font-size: 1.75rem; font-weight: 700; color: var(--text); }
     .brand span { color: var(--accent); font-style: italic; }
@@ -32,6 +43,7 @@
     textarea { resize: vertical; min-height: 76px; }
     .field-autofilled { border-color: var(--green) !important; box-shadow: 0 0 0 2px rgba(104, 184, 132, 0.22); }
 
+    /* Pestañas de navegación */
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
     .tab-btn { background: transparent; border: 1px solid transparent; color: var(--text-muted); padding: 9px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.86rem; transition: 0.2s; }
     .tab-btn:hover { color: var(--text); background: var(--surface); }
@@ -39,6 +51,7 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
+    /* Tarjetas, grillas y formularios */
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
     .card-header-flex { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
     .card-header-flex h2 { margin-bottom: 0; }
@@ -55,6 +68,7 @@
     .form-grid-aprendizaje { display: grid; grid-template-columns: 1.4fr 1.5fr 1fr 0.9fr 0.9fr auto; gap: 12px; align-items: end; }
     .form-grid-sheets { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: end; }
 
+    /* Botones */
     .btn { background: var(--accent); color: #141412; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.88rem; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
     .btn:hover { background: var(--accent2); }
     .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
@@ -66,6 +80,7 @@
     .btn-danger { background: rgba(224,90,90,0.15); color: var(--danger); border: 1px solid rgba(224,90,90,0.3); padding: 6px 10px; font-size: 0.8rem; }
     .btn-danger:hover { background: var(--danger); color: #fff; }
 
+    /* Tablas y etiquetas de estado */
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
@@ -86,12 +101,14 @@
     .st-recotizado { background: rgba(177, 130, 224, 0.18); color: #CFA8F7; border-color: rgba(177, 130, 224, 0.45); }
     .st-rechazado { background: rgba(224, 90, 90, 0.18); color: var(--danger); border-color: rgba(224, 90, 90, 0.45); }
 
+    /* KPIs (indicadores de resumen) */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 18px; }
     .kpi { background: var(--surface2); border: 1px solid var(--border); padding: 14px 16px; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; }
     .kpi span { font-size: 0.76rem; color: var(--text-muted); font-family: 'DM Mono', monospace; text-transform: uppercase; }
     .kpi strong { font-size: 1.3rem; color: var(--text); display: block; margin-top: 4px; font-family: 'DM Mono', monospace; }
     .kpi.gold strong { color: var(--accent); }
 
+    /* Vista previa de Proforma y Cuenta de Cobro (papel claro) */
     .proforma-box { background: #FAF9F5; color: #141412; padding: 36px; border-radius: 8px; margin-top: 16px; }
     .proforma-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #141412; padding-bottom: 16px; margin-bottom: 20px; }
     .proforma-brand { display: flex; align-items: center; gap: 14px; }
@@ -112,6 +129,7 @@
     .cc-sign-area { margin-top: 42px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
     .cc-sign-line { border-top: 1px solid #141412; padding-top: 6px; font-size: 0.84rem; color: #141412; }
 
+    /* Cajas de carga de soportes PDF (RUT, Banco, PILA) */
     .grid-soportes { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
     .soporte-box { background: var(--surface2); border: 1px dashed var(--border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.2s; }
     .soporte-box.box-ok { border: 1px solid rgba(104, 184, 132, 0.55); }
@@ -121,15 +139,18 @@
     .rut-parsed-pill { background: rgba(104, 184, 132, 0.12); border: 1px solid rgba(104, 184, 132, 0.35); color: var(--green); padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; font-family: 'DM Mono', monospace; display: none; line-height: 1.45; }
     .rut-error-pill { background: rgba(224, 90, 90, 0.14); border: 1px solid rgba(224, 90, 90, 0.45); color: #F59B9B; padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; font-family: 'DM Mono', monospace; display: none; line-height: 1.45; }
 
+    /* Cuadros de solo lectura del Perfil Tributario */
     .rut-readonly-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .rut-readonly-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
     .rut-readonly-item span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-bottom: 4px; }
     .rut-readonly-item strong { font-size: 0.96rem; color: var(--text); font-family: 'DM Mono', monospace; }
 
+    /* Adaptación para tablet y celular */
     @media (max-width: 980px) { .form-grid-cotizador { grid-template-columns: repeat(2, 1fr); } .form-grid-cotizador button { grid-column: 1 / -1; } .form-grid-aprendizaje { grid-template-columns: repeat(2, 1fr); } .form-grid-aprendizaje button { grid-column: 1 / -1; } }
     @media (max-width: 768px) { .container { padding: 16px 12px; } header { flex-direction: column; align-items: flex-start; } .brand h1 { font-size: 1.45rem; } .top-controls { width: 100%; } .top-controls .pill { flex: 1 1 auto; justify-content: space-between; } .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 10px; -webkit-overflow-scrolling: touch; } .tab-btn { flex: 0 0 auto; padding: 8px 14px; font-size: 0.84rem; } .card { padding: 16px 14px; } .form-grid-externos, .form-grid-sheets { grid-template-columns: 1fr; } .proforma-box { padding: 20px 16px; } .proforma-totals { max-width: 100%; } .cc-sign-area { grid-template-columns: 1fr; gap: 28px; } }
     @media (max-width: 480px) { .form-grid-cotizador, .form-grid-aprendizaje { grid-template-columns: 1fr; } .kpi strong { font-size: 1.15rem; } }
 
+    /* Reglas para impresión / guardar como PDF */
     @media print {
       body { background: #fff !important; padding: 0 !important; }
       .container { max-width: 100% !important; padding: 0 !important; }
@@ -144,6 +165,9 @@
 </head>
 <body>
   <div class="container">
+    <!-- ======================================================================
+         BLOQUE 3: ENCABEZADO Y BARRA DE PESTAÑAS
+         ====================================================================== -->
     <header>
       <div class="brand">
         <h1>Cotizador <span>iBamen</span></h1>
@@ -172,7 +196,9 @@
       <button class="tab-btn" id="nav-tab-sheets" onclick="abrirTab('tab-sheets', this)">8. Conexión Sheets</button>
     </nav>
 
-    <!-- TAB 1: COTIZADOR -->
+    <!-- ======================================================================
+         PESTAÑA 1: COTIZADOR (Cliente, servicios, externos y resumen)
+         ====================================================================== -->
     <section id="tab-cotizador" class="tab-panel active">
       <div class="card">
         <div class="card-header-flex">
@@ -243,7 +269,9 @@
       </div>
     </section>
 
-    <!-- TAB 2: PROFORMA Y MARCA -->
+    <!-- ======================================================================
+         PESTAÑA 2: PROFORMA Y MARCA
+         ====================================================================== -->
     <section id="tab-proforma" class="tab-panel">
       <div class="card">
         <h2>Identidad de Marca y Datos del Cliente</h2>
@@ -266,7 +294,9 @@
       <div id="zona-proforma" class="proforma-box"></div>
     </section>
 
-    <!-- TAB 3: HISTORIAL COTIZACIONES -->
+    <!-- ======================================================================
+         PESTAÑA 3: HISTORIAL Y CRM DE COTIZACIONES
+         ====================================================================== -->
     <section id="tab-historial" class="tab-panel">
       <div class="card">
         <div class="card-header-flex">
@@ -304,7 +334,9 @@
       </div>
     </section>
 
-    <!-- TAB 4: CUENTAS DE COBRO Y SOPORTES -->
+    <!-- ======================================================================
+         PESTAÑA 4: CUENTAS DE COBRO Y CARGA DE SOPORTES (RUT, BANCO, PILA)
+         ====================================================================== -->
     <section id="tab-cobros" class="tab-panel">
       <div class="card">
         <div class="card-header-flex">
@@ -332,7 +364,7 @@
         </div>
       </div>
 
-      <!-- Soportes PDF con Validación Estricta y Banner de Vigencia -->
+      <!-- Soportes PDF -->
       <div class="card">
         <div class="card-header-flex">
           <div>
@@ -382,7 +414,6 @@
         <div id="alerta-vigencia-soportes" style="display:none; margin-top:14px; padding:12px 14px; border-radius:8px; background:rgba(232,125,58,0.14); border:1px solid rgba(232,125,58,0.45); color:#F2B56B; font-size:0.84rem; line-height:1.5;"></div>
       </div>
 
-      <!-- Datos del Pagador / Cliente -->
       <div class="card">
         <h2>Datos del Cliente / Pagador (DEBE A)</h2>
         <div class="grid">
@@ -395,7 +426,6 @@
         </div>
       </div>
 
-      <!-- Concepto, Valores y Retenciones -->
       <div class="card">
         <h2>Detalle del Servicio, Valores y Medio de Pago (Auto-completado desde Soportes)</h2>
         <div class="field" style="margin-bottom: 14px;"><label>Concepto Detallado del Servicio Prestado</label><textarea id="cc-concepto" placeholder="Describe los servicios prestados, entregables o periodo de ejecución..." oninput="renderizarCuentaCobro()"></textarea></div>
@@ -417,7 +447,9 @@
       <div id="zona-cuenta-cobro" class="proforma-box"></div>
     </section>
 
-    <!-- TAB 5: FINANZAS Y EQUIPOS -->
+    <!-- ======================================================================
+         PESTAÑA 5: FINANZAS Y EQUIPOS
+         ====================================================================== -->
     <section id="tab-finanzas" class="tab-panel">
       <div class="card">
         <h2>Estructura Financiera Base, Margen Comercial y Tarifa Piso</h2>
@@ -449,7 +481,9 @@
       </div>
     </section>
 
-    <!-- TAB 6: TRIBUTARIO (100% SOLO LECTURA DESDE EL RUT) -->
+    <!-- ======================================================================
+         PESTAÑA 6: PERFIL TRIBUTARIO (Solo lectura desde el RUT)
+         ====================================================================== -->
     <section id="tab-tributario" class="tab-panel">
       <div class="card">
         <div class="card-header-flex">
@@ -485,7 +519,9 @@
       </div>
     </section>
 
-    <!-- TAB 7: APRENDIZAJE -->
+    <!-- ======================================================================
+         PESTAÑA 7: APRENDIZAJE REAL (Tiempos reales vs. estimados)
+         ====================================================================== -->
     <section id="tab-aprendizaje" class="tab-panel">
       <div class="card">
         <h2>Registro de Tiempos Reales vs. Estimados</h2>
@@ -507,7 +543,9 @@
       </div>
     </section>
 
-    <!-- TAB 8: CONEXIÓN GOOGLE SHEETS -->
+    <!-- ======================================================================
+         PESTAÑA 8: CONEXIÓN GOOGLE SHEETS
+         ====================================================================== -->
     <section id="tab-sheets" class="tab-panel">
       <div class="card">
         <h2>Sincronización Bidireccional con Google Sheets</h2>
@@ -521,8 +559,11 @@
       </div>
     </section>
   </div>
-
+<!-- FIN DE LA PARTE 1 -->
   <script>
+    // ========================================================================
+    // BLOQUE 4: CONFIGURACIÓN INICIAL, CATÁLOGO DE SERVICIOS Y ESTADO GLOBAL
+    // ========================================================================
     if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyraayn1NC5uM1J5rJVOfoTob9Pxa7CBgM2BDubpWyTHiZV7owRvH88nwSn0SiITEb2/exec';
     const ESTADOS_CRM = ['Pendiente', 'Enviada', 'En negociación', 'Aprobado', 'Recotizado', 'Rechazado'];
@@ -578,6 +619,9 @@
     function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function resaltarCampoAuto(id) { const el = document.getElementById(id); if (!el) return; el.classList.add('field-autofilled'); setTimeout(() => el.classList.remove('field-autofilled'), 3500); }
 
+    // ========================================================================
+    // BLOQUE 5: UTILIDADES DE INTERFAZ, MONEDA, TRM Y NAVEGACIÓN
+    // ========================================================================
     function sincronizarClienteInputs(origen) {
       if (origen === 'cot') {
         state.clienteActual.nombre = document.getElementById('cot-cli-nombre').value;
@@ -639,6 +683,9 @@
     function imprimirProforma() { document.body.classList.remove('print-cc'); window.print(); }
     function imprimirCuentaCobro() { document.body.classList.add('print-cc'); window.print(); }
 
+    // ========================================================================
+    // BLOQUE 6: LÓGICA DEL COTIZADOR Y PROFORMA COMERCIAL
+    // ========================================================================
     function cargarSelectsCatalogo() {
       const s1 = document.getElementById('cot-servicio'), s2 = document.getElementById('apr-servicio');
       s1.innerHTML = s2.innerHTML = Object.entries(CATALOGO).map(([k, v]) => `<option value="${k}">${k} - ${v.nombre}</option>`).join('');
@@ -817,6 +864,9 @@
       document.getElementById('zona-proforma').innerHTML = `<div class="proforma-header"><div class="proforma-brand">${brandHTML}</div><div style="text-align:right;"><strong>${esEN ? 'COMMERCIAL PROPOSAL' : 'PROPUESTA COMERCIAL'}</strong><p style="font-size:0.85rem; color:#141412; font-family:'DM Mono', monospace;">${codigoPropuesta}</p><p style="font-size:0.82rem; color:#555;">${new Date().toLocaleDateString(esEN ? 'en-US' : 'es-CO')}</p></div></div><p style="margin-bottom:20px;"><strong>${esEN ? 'Prepared for:' : 'Preparado para:'}</strong> ${cliente} — ${empresa}</p>${cuerpoProforma}<div style="margin-top:32px; font-size:0.82rem; color:#555; border-top:1px solid #ddd; padding-top:14px;"><strong>${esEN ? 'Terms:' : 'Condiciones:'}</strong> ${esEN ? '50% advance to lock schedule, 50% upon delivery. Includes 2 rounds of revisions.' : `50% anticipo para bloqueo de agenda, 50% contra entrega. ${state.tributario.regimen} (Art. 437 E.T.). Incluye 2 rondas de ajustes.`}</div>`;
     }
 
+    // ========================================================================
+    // BLOQUE 7: HISTORIAL Y CRM DE COTIZACIONES
+    // ========================================================================
     function obtenerClaseEstado(estado) { const e = (estado || 'Pendiente').toLowerCase(); return e === 'aprobado' ? 'st-aprobado' : (e === 'enviada' ? 'st-enviada' : (e.includes('negociaci') ? 'st-negociacion' : (e === 'recotizado' ? 'st-recotizado' : (e === 'rechazado' ? 'st-rechazado' : 'st-pendiente')))); }
 
     async function cambiarEstadoCotizacion(idCotizacion, nuevoEstado, selectEl) {
@@ -844,7 +894,9 @@
       }).join('');
     }
 
-    // VALIDADORES ESTRICTOS DE PDF Y LECTURA DE FECHAS DE EXPEDICIÓN
+    // ========================================================================
+    // BLOQUE 8: LECTURA Y VALIDACIÓN DE SOPORTES PDF (RUT, BANCO, PILA)
+    // ========================================================================
     const MESES_ES = {
       enero: '01', febrero: '02', marzo: '03', abril: '04', mayo: '05', junio: '06',
       julio: '07', agosto: '08', septiembre: '09', setiembre: '09', octubre: '10',
@@ -899,6 +951,10 @@
     }
     function limpiarEstadoSoporte(tipo) { const box = document.getElementById(`box-soporte-${tipo}`), errBox = document.getElementById(`${tipo}-error-summary`); if (box) box.classList.remove('box-error', 'box-ok'); if (errBox) errBox.style.display = 'none'; }
 
+    // --- FUNCIÓN MEJORADA: procesarRutPDF ---
+    // Lee el PDF del RUT de la DIAN, extrae el NIT, todos los códigos CIIU
+    // (casillas 46, 48 y 50) ignorando fechas y espacios, la fecha de expedición,
+    // el régimen de IVA, el contacto y la ciudad.
     async function procesarRutPDF(event) {
       const file = event.target.files[0]; if (!file) return;
       limpiarEstadoSoporte('rut');
@@ -922,57 +978,62 @@
         soportesEnMemoria.rutValido = true;
         soportesEnMemoria.rutFechaExp = fechaExp || new Date().toISOString().slice(0, 10);
 
-        // 1. Extraer NIT de forma flexible (soporta espacios entre dígitos que mete el PDF de la DIAN)
         const textoSinEspacios = textoLimpio.replace(/(\d)\s+(?=\d)/g, '$1');
-        const candidatos = [];
 
-        const mCasilla = textoLimpio.match(
-          /5\.\s*N[úu]mero\s+de\s+Identificaci[oó]n\s+Tributaria(?:\s*\(NIT\))?\s*[:\-]?\s*([\d\s]{7,18})(?:[-–]\s*(\d))?/i
-        );
-        if (mCasilla && mCasilla[1]) {
-          const base = mCasilla[1].replace(/\D/g, '').slice(0, 10);
-          if (base.length >= 7 && !/^14\d{8}/.test(base)) {
-            candidatos.push(mCasilla[2] ? `${base}-${mCasilla[2]}` : base);
+        // 1. Extraer NIT (soporta dígitos separados por espacios)
+        let nitDetectado = '';
+        const mNit =
+          textoLimpio.match(/5\.\s*N[uú]mero de Identificaci[oó]n Tributaria\s*\(NIT\)[^\d]*((?:\d\s*){7,12})(?:\s*-\s*|\s+)?(\d)?/i) ||
+          textoLimpio.match(/NIT[\s:.]*((?:\d\s*){7,12})(?:\s*-\s*(\d))?/i);
+        if (mNit && mNit[1]) {
+          const baseNit = mNit[1].replace(/\s+/g, '');
+          const dv = mNit[2] ? mNit[2].replace(/\s+/g, '') : '';
+          if (baseNit.length >= 7 && !/^14\d{8}/.test(baseNit)) {
+            nitDetectado = dv ? `${baseNit}-${dv}` : baseNit;
           }
         }
+        if (!nitDetectado) {
+          const mGen = textoSinEspacios.match(/\b(\d{8,10})\s*[-–]\s*(\d)\b/);
+          if (mGen && !/^14\d{8}/.test(mGen[1])) nitDetectado = `${mGen[1]}-${mGen[2]}`;
+        }
+        if (nitDetectado) state.tributario.nit = nitDetectado;
 
-        const regexGeneral = /\b(\d{8,10})\s*[-–]\s*(\d)\b/g;
-        let m;
-        while ((m = regexGeneral.exec(textoSinEspacios)) !== null) {
-          if (!/^14\d{8}/.test(m[1])) {
-            candidatos.push(`${m[1]}-${m[2]}`);
+        // 2. Extraer TODOS los códigos CIIU (casillas 46, 48 y 50) ignorando fechas (19xx / 20xx)
+        const ciiusSet = new Set();
+        const extraer4Digitos = (fragmento) => {
+          if (!fragmento) return null;
+          const soloDig = fragmento.replace(/\s+/g, '');
+          const m4 = soloDig.match(/^(\d{4})/);
+          if (!m4) return null;
+          const cod = m4[1];
+          if (/^(19|20)\d{2}$/.test(cod) || cod === '0000' || cod === '0001') return null;
+          return cod;
+        };
+        [
+          /46\.\s*C[oó]digo[^\d]*((?:\d\s*){4,12})/i,
+          /48\.\s*C[oó]digo[^\d]*((?:\d\s*){4,12})/i,
+          /50\.\s*C[oó]digo[^\d]*((?:\d\s*){4,12})/i
+        ].forEach(pat => {
+          const m = textoLimpio.match(pat);
+          if (m && m[1]) {
+            const cod = extraer4Digitos(m[1]);
+            if (cod) ciiusSet.add(cod);
           }
-        }
-
-        if (candidatos.length > 0) {
-          state.tributario.nit = candidatos[0];
-        }
-
-        // 2. Extraer CIIU de forma flexible (casillas 46, 48, 50 o texto de actividad)
-        const ciiusDetectados = new Set();
-        const bloquesAct = textoSinEspacios.match(
-          /(?:46\.|48\.|50\.|C[oó]digo|Actividad\s+principal|Actividad\s+secundaria|Otras\s+actividades)[\s\S]{0,160}/gi
-        ) || [];
-        bloquesAct.forEach(bloque => {
-          (bloque.match(/\b\d{4}\b/g) || []).forEach(cod => {
-            if (!/^20[123]\d$/.test(cod) && cod !== '0000' && cod !== '0001') {
-              ciiusDetectados.add(cod);
-            }
-          });
         });
-
-        // Respaldo de códigos comunes del sector creativo/audiovisual
-        (textoSinEspacios.match(/\b(7310|7420|7410|7490|5911|5912|5913|5914|5920|6201|6202|6311|7020|8230|8553|8559|900[1-9])\b/g) || [])
-          .forEach(cod => ciiusDetectados.add(cod));
-
-        if (ciiusDetectados.size > 0) {
-          state.tributario.ciiu = [...ciiusDetectados].slice(0, 4).join(' / ');
+        if (ciiusSet.size === 0) {
+          const seccionAct = textoSinEspacios.match(/Actividad\s*principal[\s\S]{0,400}/i);
+          if (seccionAct) {
+            (seccionAct[0].match(/\b\d{4}\b/g) || []).forEach(cod => {
+              if (!/^(19|20)\d{2}$/.test(cod) && cod !== '0000' && cod !== '0001') ciiusSet.add(cod);
+            });
+          }
         }
+        if (ciiusSet.size > 0) state.tributario.ciiu = Array.from(ciiusSet).join(' / ');
 
-        // 3. Extraer Responsabilidades / Régimen IVA
+        // 3. Responsabilidades / Régimen de IVA
         const resp = [];
         if (/05\s*[-–]?\s*Impto\.?\s+renta/i.test(textoLimpio)) resp.push('05 - Impto. renta y complementarios');
-        if (/48\s*[-–]?\s*Impuesto\s+sobre\s+las\s+ventas/i.test(textoLimpio)) {
+        if (/48\s*[-–]?\s*Impuesto\s+sobre\s+las\s+ventas/i.test(textoLimpio) && !/49\s*[-–]?\s*No\s+responsable\s+de\s+IVA/i.test(textoLimpio)) {
           resp.push('48 - Responsable de IVA');
           state.tributario.regimen = 'Responsable de IVA (Código 48)';
         } else if (/49\s*[-–]?\s*No\s+responsable\s+de\s+IVA/i.test(textoLimpio) || /\b49\b/.test(textoLimpio)) {
@@ -981,7 +1042,7 @@
         }
         if (resp.length > 0) state.tributario.responsabilidades = resp;
 
-        // 4. Extraer Contacto y Ciudad del Emisor
+        // 4. Contacto y Ciudad del Emisor
         const mEmail = textoLimpio.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
         const mTel = textoSinEspacios.match(/\b(3\d{9})\b/);
         if (mEmail || mTel) {
@@ -1152,7 +1213,9 @@
       if (roCiu) roCiu.textContent = ciudadTxt;
     }
 
-    // CUENTAS DE COBRO
+    // ========================================================================
+    // BLOQUE 9: CUENTAS DE COBRO Y EXPORTACIÓN PDF UNIFICADO CON ANEXOS
+    // ========================================================================
     function guardarEmisorLocal() { state.emisorCobro.ciudad = document.getElementById('cc-ciudad').value; state.emisorCobro.banco = document.getElementById('cc-banco').value; state.emisorCobro.tipoCuenta = document.getElementById('cc-tipo-cuenta').value; state.emisorCobro.numCuenta = document.getElementById('cc-num-cuenta').value; state.emisorCobro.contacto = document.getElementById('cc-emisor-contacto').value; save(); actualizarEncabezadosTributarios(); }
     function cambiarModoCuentaCobro(modo) {
       const btnDir = document.getElementById('btn-cc-modo-directa'), btnCot = document.getElementById('btn-cc-modo-cotizacion'), barImp = document.getElementById('cc-import-bar');
@@ -1325,6 +1388,9 @@
       }
     }
 
+    // ========================================================================
+    // BLOQUE 10: FINANZAS, TRIBUTARIO Y CONEXIÓN BIDIRECCIONAL CON GOOGLE SHEETS
+    // ========================================================================
     function recalcularFinanzas() {
       state.finanzas.user = parseFloat(document.getElementById('fin-user').value) || 0; state.finanzas.wife = parseFloat(document.getElementById('fin-wife').value) || 0; state.finanzas.hogar = parseFloat(document.getElementById('fin-hogar').value) || 0; state.finanzas.meta = parseFloat(document.getElementById('fin-meta').value) || 0; state.finanzas.subs = parseFloat(document.getElementById('fin-subs').value) || 0; state.finanzas.horas = parseFloat(document.getElementById('fin-horas').value) || 120; state.finanzas.margen = parseFloat(document.getElementById('fin-margen').value) || 0;
       const { tarifaComercial } = obtenerTarifas(); state.itemsCotizacion.forEach(it => it.bruto = it.horasTotal * tarifaComercial);
@@ -1362,7 +1428,6 @@
               const [tipoDoc, nombreArc, fechaCargaRaw, detalle, , estadoAlerta] = s;
               if (!tipoDoc) return;
 
-              // Sincronizar NIT y CIIU desde la fila RUT DIAN si viene con datos reales
               if (tipoDoc === 'RUT DIAN' && detalle && String(detalle).trim() !== 'NIT') {
                 const mNit = String(detalle).match(/\b(\d{7,10}(?:-\d)?)\b/);
                 if (mNit && !state.tributario.nit) state.tributario.nit = mNit[1];
@@ -1408,6 +1473,9 @@
       try { await fetch(state.sheetsUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'GUARDAR_COTIZACION', datos: { idCotizacion: idCot, cliente: clienteNom, empresa: empresaNom, moneda: monedaSel, trm: state.trm, subtotalServicios: Math.round(est.sumNetoServicios), totalExternos: Math.round(est.sumExternos), ajusteImpuestos: Math.round(est.ajusteImpuestos), granTotal: Math.round(est.granTotal), estado: 'Enviada', items: itemsParaSheets } }) }); alert(`✓ Cotización ${idCot} guardada.`); } catch { alert('No se pudo conectar con Google Sheets.'); }
     }
 
+    // ========================================================================
+    // BLOQUE 11: APRENDIZAJE DE TIEMPOS REALES E INICIALIZACIÓN DE LA PÁGINA
+    // ========================================================================
     async function registrarTiempoReal() {
       const srv = document.getElementById('apr-servicio').value, mod = document.getElementById('apr-modulo').value, comp = document.getElementById('apr-comp').value, est = parseFloat(document.getElementById('apr-est').value) || 60, real = parseFloat(document.getElementById('apr-real').value) || 60, key = `${srv} · ${mod} (${comp})`;
       if (!state.aprendizaje[key]) state.aprendizaje[key] = { muestras: 0, sumEst: 0, sumReal: 0 };
