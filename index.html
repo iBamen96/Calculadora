@@ -955,10 +955,15 @@
     // Lee el PDF del RUT de la DIAN, extrae el NIT, todos los códigos CIIU
     // (casillas 46, 48 y 50) ignorando fechas y espacios, la fecha de expedición,
     // el régimen de IVA, el contacto y la ciudad.
+// --- FUNCIÓN DEFINITIVA: procesarRutPDF ---
+    // Probada contra la estructura real del PDF de la DIAN (sin guion en el NIT,
+    // dígitos separados por espacios y códigos CIIU 7310 / 7420 pegados a sus fechas).
     async function procesarRutPDF(event) {
       const file = event.target.files[0]; if (!file) return;
       limpiarEstadoSoporte('rut');
-      const lblInfo = document.getElementById('lbl-rut-info'), badge = document.getElementById('badge-rut-estado'), summaryBox = document.getElementById('rut-parsed-summary');
+      const lblInfo = document.getElementById('lbl-rut-info'),
+            badge = document.getElementById('badge-rut-estado'),
+            summaryBox = document.getElementById('rut-parsed-summary');
       lblInfo.textContent = 'Extrayendo información tributaria completa del RUT...';
       try {
         const textoLimpio = await extraerTextoPDF(file);
@@ -969,6 +974,7 @@
           marcarErrorSoporte('rut', `El archivo "<strong>${file.name}</strong>" no corresponde a un RUT de la DIAN.`);
           return;
         }
+
         const fechaExp = extraerFechaGeneracionRUT(textoLimpio);
         const diasAntiguedad = calcularDiasDesde(fechaExp);
         const vencido = diasAntiguedad !== null && diasAntiguedad > 90;
@@ -978,73 +984,56 @@
         soportesEnMemoria.rutValido = true;
         soportesEnMemoria.rutFechaExp = fechaExp || new Date().toISOString().slice(0, 10);
 
-        const textoSinEspacios = textoLimpio.replace(/(\d)\s+(?=\d)/g, '$1');
+        // Quita espacios entre dígitos para que "1 0 8 3 0 0 8 4 4 0 7" quede "10830084407"
+        // y "73 10" quede "7310"
+        const textoCompacto = textoLimpio.replace(/(\d)\s+(?=\d)/g, '$1');
 
-        // 1. Extraer NIT (soporta dígitos separados por espacios)
+        // 1. Extraer NIT + DV (ej: "10830084407" antes de "Impuestos de Bogotá" -> "1083008440-7")
         let nitDetectado = '';
-        const mNit =
-          textoLimpio.match(/5\.\s*N[uú]mero de Identificaci[oó]n Tributaria\s*\(NIT\)[^\d]*((?:\d\s*){7,12})(?:\s*-\s*|\s+)?(\d)?/i) ||
-          textoLimpio.match(/NIT[\s:.]*((?:\d\s*){7,12})(?:\s*-\s*(\d))?/i);
-        if (mNit && mNit[1]) {
-          const baseNit = mNit[1].replace(/\s+/g, '');
-          const dv = mNit[2] ? mNit[2].replace(/\s+/g, '') : '';
-          if (baseNit.length >= 7 && !/^14\d{8}/.test(baseNit)) {
-            nitDetectado = dv ? `${baseNit}-${dv}` : baseNit;
-          }
-        }
-        if (!nitDetectado) {
-          const mGen = textoSinEspacios.match(/\b(\d{8,10})\s*[-–]\s*(\d)\b/);
-          if (mGen && !/^14\d{8}/.test(mGen[1])) nitDetectado = `${mGen[1]}-${mGen[2]}`;
+        const mNitSecc = textoCompacto.match(/\b(\d{8,10})(\d)\s+Impuestos\s+de/i);
+        if (mNitSecc) {
+          nitDetectado = `${mNitSecc[1]}-${mNitSecc[2]}`;
+        } else {
+          // Respaldo: casilla 26 "Número de Identificación"
+          const mId26 = textoCompacto.match(/26\.?\s*N[uú]mero\s+de\s+Identificaci[oó]n[^\d]{0,40}(\d{8,10})/i);
+          if (mId26) nitDetectado = mId26[1];
         }
         if (nitDetectado) state.tributario.nit = nitDetectado;
 
-        // 2. Extraer TODOS los códigos CIIU (casillas 46, 48 y 50) ignorando fechas (19xx / 20xx)
+        // 2. Extraer CIIU (pares de 4 dígitos seguidos de fecha AAAAMMDD, ej: "7310 20250101 7420 20200121")
         const ciiusSet = new Set();
-        const extraer4Digitos = (fragmento) => {
-          if (!fragmento) return null;
-          const soloDig = fragmento.replace(/\s+/g, '');
-          const m4 = soloDig.match(/^(\d{4})/);
-          if (!m4) return null;
-          const cod = m4[1];
-          if (/^(19|20)\d{2}$/.test(cod) || cod === '0000' || cod === '0001') return null;
-          return cod;
-        };
-        [
-          /46\.\s*C[oó]digo[^\d]*((?:\d\s*){4,12})/i,
-          /48\.\s*C[oó]digo[^\d]*((?:\d\s*){4,12})/i,
-          /50\.\s*C[oó]digo[^\d]*((?:\d\s*){4,12})/i
-        ].forEach(pat => {
-          const m = textoLimpio.match(pat);
-          if (m && m[1]) {
-            const cod = extraer4Digitos(m[1]);
-            if (cod) ciiusSet.add(cod);
-          }
-        });
-        if (ciiusSet.size === 0) {
-          const seccionAct = textoSinEspacios.match(/Actividad\s*principal[\s\S]{0,400}/i);
-          if (seccionAct) {
-            (seccionAct[0].match(/\b\d{4}\b/g) || []).forEach(cod => {
-              if (!/^(19|20)\d{2}$/.test(cod) && cod !== '0000' && cod !== '0001') ciiusSet.add(cod);
-            });
+        const regexCiiuFecha = /\b(\d{4})\s+(?:19|20)\d{6}\b/g;
+        let mCF;
+        while ((mCF = regexCiiuFecha.exec(textoCompacto)) !== null) {
+          const cod = mCF[1];
+          if (!/^(19|20)\d{2}$/.test(cod) && cod !== '0000' && cod !== '0001') {
+            ciiusSet.add(cod);
           }
         }
-        if (ciiusSet.size > 0) state.tributario.ciiu = Array.from(ciiusSet).join(' / ');
+        if (ciiusSet.size === 0) {
+          // Respaldo: buscar directamente códigos del sector creativo
+          const conocidos = textoCompacto.match(/\b(7310|7420|7410|7490|5911|5912|5913|5914|5920|6201|6202|6311|7020|8230|8553|8559)\b/g) || [];
+          conocidos.forEach(c => ciiusSet.add(c));
+        }
+        if (ciiusSet.size > 0) {
+          state.tributario.ciiu = Array.from(ciiusSet).join(' / ');
+        }
 
-        // 3. Responsabilidades / Régimen de IVA
+        // 3. Responsabilidades / Régimen de IVA (casilla 53)
         const resp = [];
         if (/05\s*[-–]?\s*Impto\.?\s+renta/i.test(textoLimpio)) resp.push('05 - Impto. renta y complementarios');
-        if (/48\s*[-–]?\s*Impuesto\s+sobre\s+las\s+ventas/i.test(textoLimpio) && !/49\s*[-–]?\s*No\s+responsable\s+de\s+IVA/i.test(textoLimpio)) {
-          resp.push('48 - Responsable de IVA');
-          state.tributario.regimen = 'Responsable de IVA (Código 48)';
-        } else if (/49\s*[-–]?\s*No\s+responsable\s+de\s+IVA/i.test(textoLimpio) || /\b49\b/.test(textoLimpio)) {
+        if (/49\s*[-–]?\s*No\s+responsable\s+de\s+IVA/i.test(textoCompacto)) {
           resp.push('49 - No responsable de IVA');
           state.tributario.regimen = 'No Responsable de IVA (Código 49)';
+        } else if (/48\s*[-–]?\s*Impuesto\s+sobre\s+las\s+ventas/i.test(textoCompacto)) {
+          resp.push('48 - Responsable de IVA');
+          state.tributario.regimen = 'Responsable de IVA (Código 48)';
         }
         if (resp.length > 0) state.tributario.responsabilidades = resp;
 
-        // 4. Contacto y Ciudad del Emisor
+        // 4. Correo, Teléfono y Ciudad del Emisor
         const mEmail = textoLimpio.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-        const mTel = textoSinEspacios.match(/\b(3\d{9})\b/);
+        const mTel = textoCompacto.match(/\b(3\d{9})\b/);
         if (mEmail || mTel) {
           const nc = [mEmail ? mEmail[0].toLowerCase() : '', mTel ? `+57 ${mTel[1]}` : ''].filter(Boolean).join(' · ');
           if (nc) {
@@ -1076,7 +1065,6 @@
         marcarErrorSoporte('rut', 'No se pudo leer el contenido del PDF.');
       }
     }
-
     async function procesarCertificacionBancaria(event) {
       const file = event.target.files[0]; if (!file) return;
       limpiarEstadoSoporte('banco');
